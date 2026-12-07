@@ -1,0 +1,27 @@
+{
+  "name": "paygate",
+  "version": "0.1.0",
+  "description": "Payment-intent protocol for tUSD8 on QDay Aevum Testnet (Chain 44005)",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "spike:guard": "hardhat run scripts/spikes/run-guard-probe.js --network aevum",
+    "spike:tusd8": "hardhat run scripts/spikes/run-tusd8-probe.js --network aevum",
+    "spike:eip712": "hardhat run scripts/spikes/run-eip712-probe.js --network aevum",
+    "spike:local": "hardhat test test/spikes.test.js",
+    "app:dev": "npm --prefix app run dev",
+    "app:build": "npm --prefix app run build",
+    "agent:start": "node agent/index.js"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.19"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.0.2",
+    "dotenv": "^16.4.7",
+    "viem": "^2.23.5"
+  }
+}
