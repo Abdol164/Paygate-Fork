@@ -22,7 +22,7 @@ export function Example() {
     <div className="stack">
       <div>
         <h1 className="display">Drop it on any page</h1>
-        <p className="lede" style={{ margin: 'var(--s-2) 0 0' }}>
+        <p className="lede" style={{ margin: 'var(--s-3) 0 0' }}>
           One component. The merchant keeps their own design; the payer never leaves the page to decide.
         </p>
       </div>
@@ -35,7 +35,7 @@ export function Example() {
               Two-colour risograph on 120gsm recycled stock. Edition of 40, signed and numbered.
               Ships rolled within three working days.
             </p>
-            <p style={{ fontWeight: 600, color: '#15181d' }}>0.10 tUSD8</p>
+            <p style={{ fontWeight: 600, color: '#1b1a17' }}>0.10 tUSD8</p>
           </div>
           <div className="swatch" aria-hidden="true" />
         </div>

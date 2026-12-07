@@ -9,6 +9,12 @@
  * Reference values read from getdesign.md's own stylesheet:
  *   canvas #161618 · panel #1d1d20 · border #34343a · heading #ececee
  *   soft #b4b4bb · eyebrow #8a8a92 · accent #ceff00 on #161618
+ *
+ * THREE INKS. Each one means something, so colour is never decoration:
+ *   lime   — action. The control that moves money. One per screen.
+ *   orange — time. Expiry, countdowns, refund windows, anything PENDING.
+ *   violet — protocol. Addresses, code, mandates, the machine-readable layer.
+ * Greyscale carries everything else.
  */
 
 :root {
@@ -33,22 +39,34 @@
   --text-eyebrow: #8a8a92;
   --text-faint: #6a6a72;
 
-  /* ---- Accent: acid lime. Always paired with near-black ink. ---- */
+  /* ---- Ink 1 · lime: action. Always paired with near-black. ---- */
   --accent: #ceff00;
   --accent-hover: #dbff3d;
   --accent-ink: #161618;
   --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
   --accent-line: color-mix(in srgb, var(--accent) 34%, transparent);
 
-  /* ---- Status: one hue per lifecycle state, never reused ---- */
-  --st-pending: #f5a623;
-  --st-pending-bg: color-mix(in srgb, #f5a623 14%, transparent);
+  /* ---- Ink 2 · orange: time. Expiry, countdowns, pending. ---- */
+  --orange: #ff8f3f;
+  --orange-strong: #f97316;
+  --orange-soft: color-mix(in srgb, var(--orange) 13%, transparent);
+  --orange-line: color-mix(in srgb, var(--orange) 32%, transparent);
+
+  /* ---- Ink 3 · violet: protocol. Addresses, code, mandates. ---- */
+  --violet: #a78bfa;
+  --violet-strong: #8b5cf6;
+  --violet-soft: color-mix(in srgb, var(--violet) 13%, transparent);
+  --violet-line: color-mix(in srgb, var(--violet) 32%, transparent);
+
+  /* ---- Status: one ink per lifecycle state, never reused ---- */
+  --st-pending: var(--orange);
+  --st-pending-bg: var(--orange-soft);
   --st-paid: #3dd68c;
   --st-paid-bg: color-mix(in srgb, #3dd68c 14%, transparent);
   --st-finalized: #7aa2ff;
   --st-finalized-bg: color-mix(in srgb, #7aa2ff 14%, transparent);
-  --st-refunded: #b78cff;
-  --st-refunded-bg: color-mix(in srgb, #b78cff 14%, transparent);
+  --st-refunded: var(--violet);
+  --st-refunded-bg: var(--violet-soft);
   --st-expired: #8a8a92;
   --st-expired-bg: color-mix(in srgb, #8a8a92 14%, transparent);
 
@@ -68,8 +86,8 @@
   --fs-lg: 1rem;
   --fs-xl: 1.25rem;
   --fs-2xl: 1.75rem;
-  --fs-3xl: 2.5rem;
-  --fs-4xl: 3.5rem;
+  --fs-3xl: 2.25rem;
+  --fs-4xl: 3.25rem;
   --fs-amount: 2.75rem;
 
   --fw-normal: 400;
@@ -106,7 +124,10 @@
   --t-fast: 120ms cubic-bezier(0.2, 0, 0.2, 1);
   --t-med: 220ms cubic-bezier(0.2, 0, 0.2, 1);
 
+  /* ---- Measures ---- */
   --measure: 64ch;
+  --shell: 1120px;
+  --shell-gutter: var(--s-5);
 }
 
 /**
@@ -132,11 +153,15 @@
   --accent: #c3e600;
   --accent-hover: #b0cf00;
   --accent-ink: #161618;
+  --orange: #c2410c;
+  --orange-strong: #9a3412;
+  --violet: #6d28d9;
+  --violet-strong: #5b21b6;
   --shadow-sm: 0 1px 2px rgb(27 26 23 / 7%);
   --shadow-md: 0 8px 24px rgb(27 26 23 / 9%);
-  --st-pending: #b45309;
+  --st-pending: var(--orange);
   --st-paid: #15803d;
   --st-finalized: #2563eb;
-  --st-refunded: #7e22ce;
+  --st-refunded: var(--violet);
   --st-expired: #64605a;
 }

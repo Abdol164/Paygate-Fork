@@ -27,15 +27,17 @@ function ChainIndicator() {
   }, []);
 
   return (
-    <span className="label" title={`${aevum.name} · chain ${aevum.id}`}>
+    <span className="chainstat" title={`${aevum.name} · chain ${aevum.id}`}>
       <span
-        className="dot"
+        aria-hidden="true"
         style={{
-          display: 'inline-block', width: 6, height: 6, borderRadius: '50%', marginRight: 8,
-          background: down ? 'var(--danger)' : 'var(--success)',
+          display: 'inline-block', width: 6, height: 6, borderRadius: '50%',
+          background: down ? 'var(--danger)' : 'var(--success)', flex: 'none',
         }}
       />
-      {down ? 'RPC unreachable' : `Aevum · block ${block ?? '…'}`}
+      <span className="label" style={{ color: 'var(--text-soft)' }}>
+        {down ? 'RPC unreachable' : `Aevum · ${block ?? '…'}`}
+      </span>
     </span>
   );
 }
@@ -56,37 +58,50 @@ function Routes() {
   return <Overview />;
 }
 
+/**
+ * The page frame. Masthead and footer bleed to the window edges so the sticky
+ * veil covers the full width; their inner `.rail` shares the content measure,
+ * which is what keeps the wordmark aligned with the first heading below it.
+ */
 function Shell() {
   const { path } = useRoute();
   const narrow = path.startsWith('/pay/') || path.startsWith('/subscribe');
 
   return (
-    <div className={narrow ? 'layout-narrow' : 'layout'}>
+    <div className="page">
       <header className="masthead">
-        <div className="wordmark">
-          <a href="#/" className="mark" style={{ color: 'var(--text)' }}>
-            Pay<em>Gate</em>
-          </a>
-          <ChainIndicator />
-        </div>
-        <div className="masthead-right">
-          <nav className="nav">
-            <Link to="/">Overview</Link>
-            <Link to="/merchant">Merchant</Link>
-            <Link to="/subscribe">Subscribe</Link>
-            <Link to="/example">Embed</Link>
-            <Link to="/system">System</Link>
-          </nav>
-          <WalletBar compact />
+        <div className="rail">
+          <div className="wordmark">
+            <a href="#/" className="mark">
+              <span className="inkmarks" aria-hidden="true"><i /><i /><i /></span>
+              <span>Pay<em>Gate</em></span>
+            </a>
+            <ChainIndicator />
+          </div>
+          <div className="masthead-right">
+            <nav className="nav">
+              <Link to="/">Overview</Link>
+              <Link to="/merchant">Merchant</Link>
+              <Link to="/subscribe">Subscribe</Link>
+              <Link to="/example">Embed</Link>
+              <Link to="/system">System</Link>
+            </nav>
+            <WalletBar compact />
+          </div>
         </div>
       </header>
 
-      <Routes />
+      <main className={narrow ? 'layout-narrow' : 'layout'}>
+        <Routes />
+      </main>
 
-      <footer style={{ marginTop: 'var(--s-8)', paddingTop: 'var(--s-4)', borderTop: '1px solid var(--border-soft)' }}>
-        <p className="label" style={{ margin: 0 }}>
-          PayGate · payment intents for tUSD8 on QDay Aevum · chain {aevum.id}
-        </p>
+      <footer className="footer">
+        <div className="rail">
+          <span className="label">PayGate · payment intents for tUSD8</span>
+          <span className="label">
+            {aevum.name} · chain {aevum.id}
+          </span>
+        </div>
       </footer>
     </div>
   );

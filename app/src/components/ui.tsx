@@ -36,9 +36,17 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   );
 }
 
-export function Banner({ tone = 'info', children }: { tone?: 'info' | 'error' | 'amber'; children: ReactNode }) {
-  const cls = tone === 'error' ? 'banner banner-error' : tone === 'amber' ? 'banner banner-amber' : 'banner';
-  return <div className={cls} role={tone === 'error' ? 'alert' : undefined}>{children}</div>;
+const BANNER_CLASS = {
+  info: 'banner',
+  error: 'banner banner-error',
+  /** Orange — something time-bound, or a decision the reader must make. */
+  amber: 'banner banner-amber',
+  /** Violet — a protocol fact: what the contract or the token does. */
+  violet: 'banner banner-violet',
+} as const;
+
+export function Banner({ tone = 'info', children }: { tone?: keyof typeof BANNER_CLASS; children: ReactNode }) {
+  return <div className={BANNER_CLASS[tone]} role={tone === 'error' ? 'alert' : undefined}>{children}</div>;
 }
 
 /* ---- Actions ---------------------------------------------------------- */
@@ -64,8 +72,11 @@ export function Button({ variant = 'primary', size = 'md', loading, children, di
   );
 }
 
-export function LinkButton({ children, className, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) {
-  return <a className={`btn btn-secondary${className ? ` ${className}` : ''}`} {...rest}>{children}</a>;
+export function LinkButton(
+  { children, className, variant = 'secondary', ...rest }:
+  AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: 'primary' | 'secondary' },
+) {
+  return <a className={`btn btn-${variant}${className ? ` ${className}` : ''}`} {...rest}>{children}</a>;
 }
 
 /* ---- Status ----------------------------------------------------------- */

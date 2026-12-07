@@ -18,7 +18,25 @@ import { PayButton } from '../components/PayButton';
 
 const SURFACES = ['--bg-sunken', '--bg', '--panel', '--panel-2', '--panel-3', '--border', '--border-strong'];
 const TEXT = ['--text', '--text-heading', '--text-body', '--text-soft', '--text-eyebrow', '--text-faint'];
-const ACCENT = ['--accent', '--accent-hover', '--accent-ink'];
+const ACCENT = ['--accent', '--accent-hover', '--orange', '--orange-strong', '--violet', '--violet-strong'];
+
+const INKS = [
+  {
+    name: 'Lime — action',
+    varName: '--accent',
+    note: 'The control that moves money, and nothing else. One per screen. Always lime on near-black, never the reverse.',
+  },
+  {
+    name: 'Orange — time',
+    varName: '--orange',
+    note: 'Expiry, countdowns, refund windows, cadence, anything PENDING. If it ticks or lapses, it is orange.',
+  },
+  {
+    name: 'Violet — protocol',
+    varName: '--violet',
+    note: 'Addresses, code, mandates, the machine-readable layer. Also the focus ring on an input, because what you type there is protocol.',
+  },
+];
 const SPACE = ['--s-1', '--s-2', '--s-3', '--s-4', '--s-5', '--s-6', '--s-7', '--s-8'];
 
 function Swatches({ names, label, note }: { names: string[]; label: string; note: string }) {
@@ -58,15 +76,26 @@ export function System() {
       <div>
         <h1 className="display">Design system</h1>
         <p className="lede" style={{ margin: 'var(--s-3) 0 0' }}>
-          A near-black canvas, panels one step lighter, cool grey type, and one acid lime reserved for
-          the action that moves money. If lime appears anywhere else, it is a bug.
+          A near-black canvas, panels one step lighter, cool grey type, and three inks that each mean
+          something: lime for the action, orange for time, violet for the protocol. Colour is never
+          decoration here — if an ink appears outside its job, that is a bug.
         </p>
       </div>
 
-      <Section title="Colour" rule="Lime is the only saturated hue in the chrome. Everything else is greyscale, so the eye goes to the action.">
+      <Section title="Colour" rule="Three saturated inks in a greyscale room. Each has one job, so a colour is always a signal and never a flourish.">
+        <div className="inks" style={{ marginBottom: 'var(--s-6)' }}>
+          {INKS.map((ink) => (
+            <div className="ink" key={ink.varName}>
+              <div className="ink-bar" style={{ background: `var(${ink.varName})` }} />
+              <h4>{ink.name}</h4>
+              <p>{ink.note}</p>
+              <code className="swatch-name">{ink.varName.replace('--', '')}</code>
+            </div>
+          ))}
+        </div>
         <Swatches names={SURFACES} label="Surfaces" note="Canvas, panels, borders — seven steps, deepest first." />
         <Swatches names={TEXT} label="Text" note="Cool greys. Headings brightest, eyebrows quietest." />
-        <Swatches names={ACCENT} label="Accent" note="Acid lime. Primary actions only, and it always sits on near-black ink." />
+        <Swatches names={ACCENT} label="Inks" note="Each ink and its pressed variant, used on hover and in light surfaces." />
         <div className="stack-sm">
           <div>
             <span className="label">Status</span>
@@ -75,6 +104,10 @@ export function System() {
           <div className="row">
             {INTENT_STATUS.map((s) => <StatusChip key={s} status={s as IntentStatus} />)}
           </div>
+          <p className="field-hint" style={{ margin: 0 }}>
+            PENDING borrows the time ink and REFUNDED the protocol ink, so the lifecycle reads in the
+            same language as the rest of the app.
+          </p>
         </div>
       </Section>
 
@@ -116,6 +149,17 @@ export function System() {
         <div className="grid-2">
           <div><Amount value="0.100000" rule /></div>
           <div><Amount value="1.250000" unit="tUSD8" rule /></div>
+        </div>
+      </Section>
+
+      <Section title="Layout" rule="One 1120px rail. The masthead and footer bleed to the window edges; their inner rails share that measure, so every column edge lines up down the page.">
+        <div className="grid-2">
+          <Card title="Two up" hint="An explicit two-column grid — not auto-fit, which silently packed four columns into it.">
+            <DataList rows={[{ label: 'Shell', value: '1120px' }, { label: 'Gutter', value: '24px' }, { label: 'Collapses at', value: '720px' }]} />
+          </Card>
+          <Card title="Split" hint="A form and its summary: 1.45fr to 1fr, collapsing to one column at 900px.">
+            <DataList rows={[{ label: 'Form', value: '1.45fr' }, { label: 'Summary', value: '1fr' }, { label: 'Collapses at', value: '900px' }]} />
+          </Card>
         </div>
       </Section>
 
@@ -165,7 +209,8 @@ export function System() {
             <span><strong>Quiet.</strong> A condition worth stating once.</span>
           </div>
           <Banner>Neutral — progress, confirmations, links to a transaction.</Banner>
-          <Banner tone="amber">Accent — something the reader must decide about.</Banner>
+          <Banner tone="amber">Orange — something time-bound, or a decision the reader must make.</Banner>
+          <Banner tone="violet">Violet — a protocol fact: what the contract or the token does.</Banner>
           <Banner tone="error">Not enough tUSD8 to pay. Never a raw revert string.</Banner>
         </div>
       </Section>

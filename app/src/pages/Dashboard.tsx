@@ -89,7 +89,7 @@ export function Dashboard() {
 
       <ContractNotice />
 
-      <div className="grid-2" style={{ alignItems: 'start' }}>
+      <div className="grid-split">
         <Card title="New intent" hint="The payer sees exactly this amount. The platform fee is taken on settlement.">
           <div className="stack-sm">
             <Field
@@ -117,7 +117,7 @@ export function Dashboard() {
             />
             <div className="field">
               <span className="label">Expires in</span>
-              <div className="row">
+              <div className="presets">
                 {EXPIRY_PRESETS.map((preset) => (
                   <Button
                     key={preset.minutes}
@@ -133,7 +133,7 @@ export function Dashboard() {
             </div>
             <div className="field">
               <span className="label">Refund window</span>
-              <div className="row">
+              <div className="presets">
                 {REFUND_PRESETS.map((preset) => (
                   <Button
                     key={preset.seconds}
@@ -183,7 +183,7 @@ export function Dashboard() {
         <div className="stack">
           <Card title="Takings">
             <Amount value={formatAmount(intents.filter((i) => i.status !== 'REFUNDED').reduce((sum, i) => sum + (i.status === 'PAID' || i.status === 'FINALIZED' ? i.amount : 0n), 0n))} rule />
-            <div style={{ marginTop: 'var(--s-4)' }}>
+            <div style={{ marginTop: 'var(--s-5)' }}>
               <DataList
                 rows={[
                   { label: 'Intents', value: intents.length },

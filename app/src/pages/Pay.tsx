@@ -71,7 +71,10 @@ export function Pay({ id }: { id: string }) {
 
   return (
     <div className="stack">
-      <h1 className="display">Payment request</h1>
+      <div>
+        <span className="label">Payment request</span>
+        <h1 className="display-sm" style={{ marginTop: 'var(--s-1)' }}>Confirm and pay</h1>
+      </div>
 
       <ContractNotice />
 
@@ -111,7 +114,14 @@ export function Pay({ id }: { id: string }) {
                 { label: 'Merchant receives', value: formatAmount(intent.amount - fee) },
                 {
                   label: intent.status === 'PENDING' ? 'Expires in' : 'Expiry',
-                  value: <span style={{ color: countdown.seconds > 0 && countdown.seconds < 60 ? 'var(--danger)' : undefined }}>{countdown.text}</span>,
+                  value: (
+                    <span
+                      className="clock"
+                      style={countdown.seconds > 0 && countdown.seconds < 60 ? { color: 'var(--danger)' } : undefined}
+                    >
+                      {countdown.text}
+                    </span>
+                  ),
                 },
                 { label: 'Your balance', value: balances ? `${formatAmount(balances.token)} tUSD8` : '—' },
                 { label: 'Total', value: `${formatAmount(intent.amount)} tUSD8`, total: true },
@@ -124,8 +134,11 @@ export function Pay({ id }: { id: string }) {
             {write.hash && <Banner>Submitted — <TxLink hash={write.hash} /></Banner>}
 
             {permitSupported && (
-              <Banner tone="amber">
-                tUSD8 supports EIP-2612, so paying is a single signature — no separate approval transaction.
+              <Banner tone="violet">
+                <span>
+                  tUSD8 supports <code>EIP-2612</code>, so paying is a single signature — no separate approval
+                  transaction.
+                </span>
               </Banner>
             )}
 

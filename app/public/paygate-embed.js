@@ -39,7 +39,7 @@
     '.lb{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:500;color:#8a857d}',
     '.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 8px;border-radius:9999px;',
     'font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;',
-    'color:#b45309;background:rgba(245,166,35,.14)}',
+    'color:#c2410c;background:rgba(255,143,63,.15)}',
     '.chip i{width:5px;height:5px;border-radius:50%;background:currentColor;display:block}',
     ".amt{font-family:'Geist Mono','Geist Mono Variable',ui-monospace,SFMono-Regular,Menlo,monospace;",
     'font-variant-numeric:tabular-nums;font-size:32px;letter-spacing:-.04em;line-height:1.05;font-weight:500}',

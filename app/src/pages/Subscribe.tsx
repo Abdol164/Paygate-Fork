@@ -90,7 +90,10 @@ export function Subscribe({ planId }: { planId: string }) {
 
   return (
     <div className="stack">
-      <h1 className="display">Subscribe</h1>
+      <div>
+        <span className="label">Recurring payment</span>
+        <h1 className="display-sm" style={{ marginTop: 'var(--s-1)' }}>Subscribe</h1>
+      </div>
 
       <Card>
         <div className="stack">
@@ -104,7 +107,10 @@ export function Subscribe({ planId }: { planId: string }) {
 
           <DataList
             rows={[
-              { label: 'Charged', value: `${formatAmount(perPull)} tUSD8 ${cadence(plan.everySeconds)}` },
+              {
+                label: 'Charged',
+                value: <span>{formatAmount(perPull)} tUSD8 <span className="clock">{cadence(plan.everySeconds)}</span></span>,
+              },
               { label: 'Cancel', value: 'Any time, from your side' },
               { label: 'On a failed pull', value: 'Marked PullFailed, retried, then lapses' },
               {
@@ -117,7 +123,7 @@ export function Subscribe({ planId }: { planId: string }) {
               {
                 label: 'Next charge',
                 value: nextDue
-                  ? new Date(nextDue * 1000).toLocaleString()
+                  ? <span className="clock">{new Date(nextDue * 1000).toLocaleString()}</span>
                   : <span className="subtle">not subscribed</span>,
               },
               {
