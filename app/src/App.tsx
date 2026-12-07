@@ -1,73 +1,96 @@
 import { useEffect, useState } from 'react';
-import {
-  aevum,
-  publicClient,
-  TUSD8_ADDRESS,
-  explorerAddressUrl,
-} from './chain';
+import { aevum, publicClient } from './chain';
+import { RouterProvider, Link, matchRoute, useRoute } from './lib/router';
+import { WalletProvider } from './lib/wallet-context';
+import { Dashboard } from './pages/Dashboard';
+import { Pay } from './pages/Pay';
+import { Subscribe } from './pages/Subscribe';
+import { Example } from './pages/Example';
+import { Overview } from './pages/Overview';
 
-export function App() {
-  const [blockNumber, setBlockNumber] = useState<string>('Connecting…');
-  const [rpcError, setRpcError] = useState<string | null>(null);
+function ChainIndicator() {
+  const [block, setBlock] = useState<string | null>(null);
+  const [down, setDown] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    publicClient
-      .getBlockNumber()
-      .then((bn) => {
-        if (!cancelled) {
-          setBlockNumber(`#${bn.toString()}`);
-          setRpcError(null);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setRpcError('Could not reach QDay Aevum Testnet RPC right now.');
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
+    const tick = () =>
+      publicClient
+        .getBlockNumber()
+        .then((bn) => { if (!cancelled) { setBlock(bn.toString()); setDown(false); } })
+        .catch(() => { if (!cancelled) setDown(true); });
+    void tick();
+    const id = window.setInterval(tick, 12_000);
+    return () => { cancelled = true; window.clearInterval(id); };
   }, []);
 
   return (
-    <div className="layout">
-      <header className="topbar">
-        <div>
-          <h1>PayGate</h1>
-          <p className="subtitle">
-            Payment intents, splits, refund windows, subscriptions &amp; agent mandates for tUSD8
-          </p>
+    <span className="label" title={`${aevum.name} · chain ${aevum.id}`}>
+      <span
+        className="dot"
+        style={{
+          display: 'inline-block', width: 6, height: 6, borderRadius: '50%', marginRight: 8,
+          background: down ? 'var(--danger)' : 'var(--success)',
+        }}
+      />
+      {down ? 'RPC unreachable' : `Aevum · block ${block ?? '…'}`}
+    </span>
+  );
+}
+
+function Routes() {
+  const { path } = useRoute();
+
+  const pay = matchRoute('/pay/:id', path);
+  if (pay) return <Pay id={pay.id} />;
+
+  const sub = matchRoute('/subscribe/:plan', path);
+  if (sub) return <Subscribe planId={sub.plan} />;
+
+  if (path === '/subscribe') return <Subscribe planId="basic" />;
+  if (path === '/merchant') return <Dashboard />;
+  if (path === '/example') return <Example />;
+  return <Overview />;
+}
+
+function Shell() {
+  const { path } = useRoute();
+  const narrow = path.startsWith('/pay/') || path.startsWith('/subscribe');
+
+  return (
+    <div className={narrow ? 'layout-narrow' : 'layout'}>
+      <header className="masthead">
+        <div className="wordmark">
+          <a href="#/" className="mark" style={{ color: 'var(--ivory-100)' }}>
+            Pay<em>Gate</em>
+          </a>
+          <ChainIndicator />
         </div>
-        <div className="network-pill">
-          <span className="dot" />
-          <span>
-            {aevum.name} ({aevum.id}) · Block {blockNumber}
-          </span>
-        </div>
+        <nav className="nav">
+          <Link to="/">Overview</Link>
+          <Link to="/merchant">Merchant</Link>
+          <Link to="/subscribe">Subscribe</Link>
+          <Link to="/example">Embed</Link>
+        </nav>
       </header>
 
-      {rpcError && <div className="banner-error">{rpcError}</div>}
+      <Routes />
 
-      <main className="card">
-        <h2>Scaffold Ready (MON-104)</h2>
-        <p>
-          Configured for <strong>{aevum.name} Testnet</strong> (Chain ID{' '}
-          <code>{aevum.id}</code> / <code>0xABE5</code>) settling in{' '}
-          <strong>tUSD8</strong> (6 decimals).
+      <footer style={{ marginTop: 'var(--s-8)', paddingTop: 'var(--s-4)', borderTop: 'var(--hairline)' }}>
+        <p className="label" style={{ margin: 0 }}>
+          PayGate · payment intents for tUSD8 on QDay Aevum · chain {aevum.id}
         </p>
-        <ul className="meta-list">
-          <li>
-            <span>tUSD8 Token:</span>{' '}
-            <a href={explorerAddressUrl(TUSD8_ADDRESS)} target="_blank" rel="noreferrer">
-              {TUSD8_ADDRESS}
-            </a>
-          </li>
-          <li>
-            <span>Demo Timers:</span> 60s refund window · 60s subscription interval (demo values)
-          </li>
-        </ul>
-      </main>
+      </footer>
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <RouterProvider>
+      <WalletProvider>
+        <Shell />
+      </WalletProvider>
+    </RouterProvider>
   );
 }

@@ -9,8 +9,17 @@
     "Subscriptions": null
   },
   "spikes": {
-    "GuardProbe": null,
-    "TUSD8Probe": null,
-    "EIP712Verifier": null
+    "GuardProbe": "0xEBAEa055c496E1A09f67382Bb487594a9b4daE85",
+    "TUSD8Probe": "0xa56788d28800A94c0d9187f2b0993A6cB7D45CBa",
+    "EIP712Verifier": "0x813F6B529B6514b6b21d2F29FDB66bfB9ae19765"
+  },
+  "tusd8Notes": {
+    "decimals": 6,
+    "symbol": "tUSD8",
+    "totalSupply": "3227400.0",
+    "eip2612": true,
+    "domainSeparator": "0x7838e6c46f8f9874236c9747d9896552a03d22c7c3e701b198879de2cb658022",
+    "feeOnTransfer": false,
+    "returnsBool": true
   }
 }
