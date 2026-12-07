@@ -6,6 +6,10 @@ link. Agents pay it inside a mandate they cannot exceed.
 
 Built for Aevum Builder Challenge #1 · chain 44005 · settles in tUSD8.
 
+**Live demo: <https://abdol164.github.io/Paygate-Fork/>**
+· [embed example](https://abdol164.github.io/Paygate-Fork/embed.html)
+· [repository](https://github.com/Abdol164/Paygate-Fork)
+
 ---
 
 ## The problem
@@ -106,6 +110,17 @@ npm run balances                                   # who holds what
 npm run fund -- --gas 0.5 --token 0 --yes          # gas to every role
 npm run fund -- --to customer,subscriber,agent --gas 0 --token 0.25 --yes
 ```
+
+### Deploying the demo
+
+```bash
+npm run deploy      # builds and publishes to the gh-pages branch
+```
+
+GitHub Actions is unavailable on this account, so the site is built locally and
+pushed as files; Pages serves the branch directly. `vercel.json` is in the repo
+for a Vercel deploy instead — the build is host-agnostic because asset paths are
+relative and routing is hash-based.
 
 ### Network
 

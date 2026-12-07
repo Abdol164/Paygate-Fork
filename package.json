@@ -16,7 +16,8 @@
     "agent:start": "node agent/index.js",
     "balances": "node scripts/balances.js",
     "fund": "node scripts/fund.js",
-    "abi": "node scripts/gen-abi.js"
+    "abi": "node scripts/gen-abi.js",
+    "deploy": "bash scripts/deploy-pages.sh"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
