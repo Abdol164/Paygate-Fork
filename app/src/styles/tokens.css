@@ -1,75 +1,85 @@
 /**
- * PayGate — "Deep Ink" design tokens.
+ * PayGate design tokens.
  *
- * One ink-dark canvas, warm ivory type, a single amber accent that is reserved
- * for money and the primary action. Display serif for headings, a tight
- * grotesque for UI, and tabular mono for every number on screen — amounts must
- * align in columns and never reflow as digits change.
+ * Palette, type and shape follow getdesign.md: a near-black canvas, panels a
+ * step lighter, cool grey type, and one acid-lime accent that always sits on
+ * near-black rather than the other way round. Geist throughout, Geist Mono for
+ * anything numeric.
  *
- * Every surface (dashboard, pay page, subscribe page, PayButton) reads from
- * here. Change a value once and all four follow.
+ * Reference values read from getdesign.md's own stylesheet:
+ *   canvas #161618 · panel #1d1d20 · border #34343a · heading #ececee
+ *   soft #b4b4bb · eyebrow #8a8a92 · accent #ceff00 on #161618
  */
 
 :root {
   color-scheme: dark;
 
-  /* ---- Ink: the canvas, five steps from deepest to raised ---- */
-  --ink-900: #0a0d12;   /* page */
-  --ink-800: #0e1116;   /* base surface */
-  --ink-700: #141921;   /* card */
-  --ink-600: #1b212b;   /* raised / input */
-  --ink-500: #252d39;   /* hairline, strong */
-  --ink-400: #333d4c;   /* border on interactive */
-
-  /* ---- Ivory: warm paper-toned type, never pure white ---- */
-  --ivory-100: #f4efe6;  /* primary text */
-  --ivory-300: #cfc7ba;  /* secondary */
-  --ivory-500: #9a9287;  /* muted labels */
-  --ivory-700: #6b655c;  /* subtle / disabled */
-
-  /* ---- Amber: money, primary action. Used sparingly on purpose ---- */
-  --amber-400: #f0b65a;
-  --amber-500: #e8a33d;
-  --amber-600: #cf8a26;
-  --amber-ghost: rgba(232, 163, 61, 0.12);
-  --amber-line: rgba(232, 163, 61, 0.32);
-
-  /* ---- Status hues: each lifecycle state owns one, no reuse ---- */
-  --st-pending: #e8a33d;        /* amber — waiting on the payer */
-  --st-pending-bg: rgba(232, 163, 61, 0.13);
-  --st-paid: #6fae84;           /* moss — money has moved */
-  --st-paid-bg: rgba(111, 174, 132, 0.14);
-  --st-finalized: #7fa6d9;      /* slate blue — settled, immutable */
-  --st-finalized-bg: rgba(127, 166, 217, 0.14);
-  --st-refunded: #b394d0;       /* mauve — reversed */
-  --st-refunded-bg: rgba(179, 148, 208, 0.14);
-  --st-expired: #8a8279;        /* stone — nothing happened */
-  --st-expired-bg: rgba(138, 130, 121, 0.14);
-
-  /* ---- Feedback ---- */
-  --danger: #e2705f;
-  --danger-bg: rgba(226, 112, 95, 0.12);
-  --danger-line: rgba(226, 112, 95, 0.35);
-  --success: #6fae84;
+  /* ---- Canvas and panels ---- */
+  --bg: #161618;
+  --bg-sunken: #121214;
+  --panel: #1d1d20;
+  --panel-2: #232327;
+  --panel-3: #2a2a2f;
+  --border: #34343a;
+  --border-soft: #26262b;
+  --border-strong: #45454d;
+  --veil: #161618e0;
 
   /* ---- Type ---- */
-  --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
-  --font-sans: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --text: #fafafa;
+  --text-heading: #ececee;
+  --text-body: #d4d4d8;
+  --text-soft: #b4b4bb;
+  --text-eyebrow: #8a8a92;
+  --text-faint: #6a6a72;
 
-  --fs-micro: 0.6875rem;  /* 11px — uppercase labels only */
-  --fs-xs: 0.78125rem;    /* 12.5px */
-  --fs-sm: 0.875rem;      /* 14px */
-  --fs-md: 0.9375rem;     /* 15px — body */
-  --fs-lg: 1.0625rem;     /* 17px */
-  --fs-display-sm: 1.5rem;
-  --fs-display: 2.125rem;
-  --fs-display-lg: 3rem;
-  --fs-amount: 2.5rem;
+  /* ---- Accent: acid lime. Always paired with near-black ink. ---- */
+  --accent: #ceff00;
+  --accent-hover: #dbff3d;
+  --accent-ink: #161618;
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 34%, transparent);
 
-  --tracking-label: 0.1em;   /* uppercase micro labels */
-  --tracking-tight: -0.015em;
-  --tracking-display: -0.02em;
+  /* ---- Status: one hue per lifecycle state, never reused ---- */
+  --st-pending: #f5a623;
+  --st-pending-bg: color-mix(in srgb, #f5a623 14%, transparent);
+  --st-paid: #3dd68c;
+  --st-paid-bg: color-mix(in srgb, #3dd68c 14%, transparent);
+  --st-finalized: #7aa2ff;
+  --st-finalized-bg: color-mix(in srgb, #7aa2ff 14%, transparent);
+  --st-refunded: #b78cff;
+  --st-refunded-bg: color-mix(in srgb, #b78cff 14%, transparent);
+  --st-expired: #8a8a92;
+  --st-expired-bg: color-mix(in srgb, #8a8a92 14%, transparent);
+
+  --danger: #f87171;
+  --danger-bg: color-mix(in srgb, #f87171 12%, transparent);
+  --danger-line: color-mix(in srgb, #f87171 35%, transparent);
+  --success: #3dd68c;
+
+  /* ---- Type families ---- */
+  --font-sans: 'Geist Variable', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', 'SFMono-Regular', Menlo, monospace;
+
+  --fs-micro: 0.6875rem;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.875rem;
+  --fs-lg: 1rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: 2.5rem;
+  --fs-4xl: 3.5rem;
+  --fs-amount: 2.75rem;
+
+  --fw-normal: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --tracking-eyebrow: 0.08em;
+  --tracking-tight: -0.01em;
+  --tracking-display: -0.035em;
 
   /* ---- Space: 4px base ---- */
   --s-1: 0.25rem;
@@ -81,47 +91,52 @@
   --s-7: 3rem;
   --s-8: 4.5rem;
 
-  /* ---- Shape: restrained. Sharp enough to read as a document ---- */
-  --r-sm: 3px;
-  --r-md: 5px;
-  --r-lg: 8px;
-  --r-pill: 999px;
+  /* ---- Shape ---- */
+  --r-xs: 0.125rem;
+  --r-sm: 0.375rem;
+  --r-md: 0.5rem;
+  --r-lg: 0.75rem;
+  --r-xl: 1rem;
+  --r-full: 9999px;
 
-  --hairline: 1px solid var(--ink-500);
-  --shadow-card: 0 1px 0 rgba(244, 239, 230, 0.03) inset, 0 12px 32px rgba(0, 0, 0, 0.35);
-  --shadow-lift: 0 16px 48px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 35%);
+  --shadow-cta: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
 
-  --t-fast: 110ms cubic-bezier(0.2, 0, 0.2, 1);
-  --t-med: 200ms cubic-bezier(0.2, 0, 0.2, 1);
+  --t-fast: 120ms cubic-bezier(0.2, 0, 0.2, 1);
+  --t-med: 220ms cubic-bezier(0.2, 0, 0.2, 1);
 
-  --measure: 62ch;
+  --measure: 64ch;
 }
 
 /**
- * Light surface. Used by the plain-page PayButton example (MON-117), where the
- * widget has to sit on somebody else's white page and still look like itself.
+ * Light surface, for the embedded PayButton sitting on a merchant's own page.
+ * getdesign.md's light theme: warm near-white paper, not grey.
  */
 .on-paper {
   color-scheme: light;
-  --ink-900: #efe9dd;
-  --ink-800: #f5f0e7;
-  --ink-700: #ffffff;
-  --ink-600: #f7f3ec;
-  --ink-500: #ddd5c7;
-  --ink-400: #c8bfae;
-  --ivory-100: #15181d;
-  --ivory-300: #3d4249;
-  --ivory-500: #6b665e;
-  --ivory-700: #938c81;
-  --amber-500: #b9761a;
-  --amber-400: #cf8a26;
-  --amber-600: #9c6314;
-  --amber-ghost: rgba(185, 118, 26, 0.1);
-  --amber-line: rgba(185, 118, 26, 0.3);
-  --shadow-card: 0 1px 2px rgba(21, 24, 29, 0.06), 0 10px 28px rgba(21, 24, 29, 0.07);
-  --st-pending: #9a6a12;
-  --st-paid: #3d7a53;
-  --st-finalized: #3c5f8f;
-  --st-refunded: #6f4f8c;
-  --st-expired: #6b665e;
+  --bg: #fffefb;
+  --bg-sunken: #f6f5f4;
+  --panel: #ffffff;
+  --panel-2: #faf9f6;
+  --panel-3: #f1f0ee;
+  --border: #e0ddd6;
+  --border-soft: #ebe8e1;
+  --border-strong: #cdc9c0;
+  --text: #121212;
+  --text-heading: #1b1a17;
+  --text-body: #3a3832;
+  --text-soft: #64605a;
+  --text-eyebrow: #8a857d;
+  --text-faint: #a8a39a;
+  --accent: #c3e600;
+  --accent-hover: #b0cf00;
+  --accent-ink: #161618;
+  --shadow-sm: 0 1px 2px rgb(27 26 23 / 7%);
+  --shadow-md: 0 8px 24px rgb(27 26 23 / 9%);
+  --st-pending: #b45309;
+  --st-paid: #15803d;
+  --st-finalized: #2563eb;
+  --st-refunded: #7e22ce;
+  --st-expired: #64605a;
 }

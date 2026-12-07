@@ -16,9 +16,9 @@ import {
 } from '../components/ui';
 import { PayButton } from '../components/PayButton';
 
-const INK = ['--ink-900', '--ink-800', '--ink-700', '--ink-600', '--ink-500', '--ink-400'];
-const IVORY = ['--ivory-100', '--ivory-300', '--ivory-500', '--ivory-700'];
-const AMBER = ['--amber-400', '--amber-500', '--amber-600'];
+const SURFACES = ['--bg-sunken', '--bg', '--panel', '--panel-2', '--panel-3', '--border', '--border-strong'];
+const TEXT = ['--text', '--text-heading', '--text-body', '--text-soft', '--text-eyebrow', '--text-faint'];
+const ACCENT = ['--accent', '--accent-hover', '--accent-ink'];
 const SPACE = ['--s-1', '--s-2', '--s-3', '--s-4', '--s-5', '--s-6', '--s-7', '--s-8'];
 
 function Swatches({ names, label, note }: { names: string[]; label: string; note: string }) {
@@ -58,15 +58,15 @@ export function System() {
       <div>
         <h1 className="display">Design system</h1>
         <p className="lede" style={{ margin: 'var(--s-3) 0 0' }}>
-          Deep Ink. One dark canvas, warm ivory type, a single amber that is spent only on money and
-          the action that moves it. If amber appears anywhere else, it is a bug.
+          A near-black canvas, panels one step lighter, cool grey type, and one acid lime reserved for
+          the action that moves money. If lime appears anywhere else, it is a bug.
         </p>
       </div>
 
-      <Section title="Colour" rule="Amber is the only saturated hue. Everything else is ink and ivory, so the eye goes where the money is.">
-        <Swatches names={INK} label="Ink" note="Canvas, surfaces, borders — six steps, deepest first." />
-        <Swatches names={IVORY} label="Ivory" note="Type. Warm, never pure white; pure white on dark vibrates." />
-        <Swatches names={AMBER} label="Amber" note="Money and the primary action. Nothing else." />
+      <Section title="Colour" rule="Lime is the only saturated hue in the chrome. Everything else is greyscale, so the eye goes to the action.">
+        <Swatches names={SURFACES} label="Surfaces" note="Canvas, panels, borders — seven steps, deepest first." />
+        <Swatches names={TEXT} label="Text" note="Cool greys. Headings brightest, eyebrows quietest." />
+        <Swatches names={ACCENT} label="Accent" note="Acid lime. Primary actions only, and it always sits on near-black ink." />
         <div className="stack-sm">
           <div>
             <span className="label">Status</span>
@@ -78,29 +78,29 @@ export function System() {
         </div>
       </Section>
 
-      <Section title="Type" rule="Three families, each with one job. Serif says what a thing is; mono says how much.">
+      <Section title="Type" rule="Geist for everything, Geist Mono for anything numeric. Weight and size carry the hierarchy, not a second typeface.">
         <div className="stack-sm">
           <div className="type-row">
-            <span className="label">Display · Instrument Serif</span>
+            <span className="label">Display · Geist 500</span>
             <div className="display-lg">Money that arrives exactly as agreed</div>
           </div>
           <div className="type-row">
-            <span className="label">Heading · Instrument Serif</span>
+            <span className="label">Heading · Geist 500</span>
             <div className="display-sm">Merchant desk</div>
           </div>
           <div className="type-row">
-            <span className="label">Body · Inter Tight</span>
+            <span className="label">Body · Geist 400</span>
             <p className="lede" style={{ margin: 0 }}>
               A payment becomes an object on chain: a fixed amount, a named recipient, an expiry and a
               refund window.
             </p>
           </div>
           <div className="type-row">
-            <span className="label">Micro label · Inter Tight uppercase</span>
+            <span className="label">Eyebrow · Geist 500 uppercase</span>
             <div className="label">Merchant receives</div>
           </div>
           <div className="type-row">
-            <span className="label">Numerals · JetBrains Mono, tabular</span>
+            <span className="label">Numerals · Geist Mono, tabular</span>
             <div className="num" style={{ fontSize: 'var(--fs-lg)', lineHeight: 1.7 }}>
               0.100000<br />0.003000<br />1.250000
             </div>
@@ -148,7 +148,7 @@ export function System() {
         </div>
       </Section>
 
-      <Section title="Data" rule="Dashed rules between rows; a solid amber rule above a total. A receipt, not a spreadsheet.">
+      <Section title="Data" rule="A hairline between rows, a stronger one above the total. Numbers right-aligned and monospaced so they stack.">
         <DataList
           rows={[
             { label: 'Payer pays', value: '0.100000' },
@@ -165,7 +165,7 @@ export function System() {
             <span><strong>Quiet.</strong> A condition worth stating once.</span>
           </div>
           <Banner>Neutral — progress, confirmations, links to a transaction.</Banner>
-          <Banner tone="amber">Amber — something the reader must decide about.</Banner>
+          <Banner tone="amber">Accent — something the reader must decide about.</Banner>
           <Banner tone="error">Not enough tUSD8 to pay. Never a raw revert string.</Banner>
         </div>
       </Section>

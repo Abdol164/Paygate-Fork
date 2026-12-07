@@ -64,7 +64,7 @@ function Shell() {
     <div className={narrow ? 'layout-narrow' : 'layout'}>
       <header className="masthead">
         <div className="wordmark">
-          <a href="#/" className="mark" style={{ color: 'var(--ivory-100)' }}>
+          <a href="#/" className="mark" style={{ color: 'var(--text)' }}>
             Pay<em>Gate</em>
           </a>
           <ChainIndicator />
@@ -83,7 +83,7 @@ function Shell() {
 
       <Routes />
 
-      <footer style={{ marginTop: 'var(--s-8)', paddingTop: 'var(--s-4)', borderTop: 'var(--hairline)' }}>
+      <footer style={{ marginTop: 'var(--s-8)', paddingTop: 'var(--s-4)', borderTop: '1px solid var(--border-soft)' }}>
         <p className="label" style={{ margin: 0 }}>
           PayGate · payment intents for tUSD8 on QDay Aevum · chain {aevum.id}
         </p>
