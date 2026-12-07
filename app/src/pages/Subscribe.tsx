@@ -90,10 +90,7 @@ export function Subscribe({ planId }: { planId: string }) {
 
   return (
     <div className="stack">
-      <div className="row-between">
-        <h1 className="display">Subscribe</h1>
-        <WalletBar />
-      </div>
+      <h1 className="display">Subscribe</h1>
 
       <Card>
         <div className="stack">

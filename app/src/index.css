@@ -331,3 +331,52 @@ a.addr:hover { color: var(--amber-400); }
   white-space: pre;
 }
 .codeblock .k { color: var(--amber-400); }
+
+/* ---- Quiet notice: states a condition, does not shout about it ---------- */
+.notice {
+  display: flex; gap: var(--s-3); align-items: baseline;
+  font-size: var(--fs-sm);
+  color: var(--ivory-500);
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--ink-600);
+  border-bottom: 1px solid var(--ink-600);
+}
+.notice strong { color: var(--ivory-300); font-weight: 500; }
+.notice-dot {
+  width: 5px; height: 5px; border-radius: 50%; flex: none;
+  background: var(--amber-500); transform: translateY(-2px);
+}
+
+/* ---- The design-system page -------------------------------------------- */
+.sys-section { padding: var(--s-6) 0; border-top: 1px solid var(--ink-600); }
+.sys-section:first-of-type { border-top: 0; padding-top: var(--s-2); }
+.sys-head { margin-bottom: var(--s-5); }
+.sys-rule { margin: var(--s-2) 0 0; color: var(--ivory-500); font-size: var(--fs-sm); max-width: var(--measure); }
+
+.swatches { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.swatch-cell { display: grid; gap: var(--s-2); }
+.swatch-chip { height: 56px; border-radius: var(--r-md); border: 1px solid var(--ink-500); }
+.swatch-name { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ivory-500); }
+
+.type-row { padding: var(--s-4) 0; border-bottom: 1px dashed var(--ink-600); display: grid; gap: var(--s-2); }
+.type-row:last-child { border-bottom: 0; }
+
+.space-scale { display: grid; gap: var(--s-2); }
+.space-row { display: flex; align-items: center; gap: var(--s-4); }
+.space-row .swatch-name { width: 40px; flex: none; }
+.space-bar { height: 14px; background: var(--amber-500); border-radius: 2px; }
+
+/* ---- Hero: the page says what it is before it shows controls ----------- */
+.hero { max-width: 36ch; margin-bottom: var(--s-2); }
+.hero .lede { margin: var(--s-4) 0 0; }
+.hero em { font-style: italic; color: var(--amber-500); }
+.hero-sm { max-width: 46ch; }
+.hero-sm .lede { margin-top: var(--s-3); }
+
+.masthead-right { display: flex; align-items: center; gap: var(--s-4); flex-wrap: wrap; justify-content: flex-end; }
+
+@media (max-width: 720px) {
+  .masthead { align-items: flex-start; }
+  .masthead-right { width: 100%; justify-content: space-between; }
+  .nav a { padding: var(--s-2); }
+}

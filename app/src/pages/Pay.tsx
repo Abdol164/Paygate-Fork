@@ -71,10 +71,7 @@ export function Pay({ id }: { id: string }) {
 
   return (
     <div className="stack">
-      <div className="row-between">
-        <h1 className="display">Payment request</h1>
-        <WalletBar />
-      </div>
+      <h1 className="display">Payment request</h1>
 
       <ContractNotice />
 

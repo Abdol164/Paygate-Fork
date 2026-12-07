@@ -16,7 +16,6 @@ import {
 } from '../components/ui';
 import { SplitEditor, splitError, toSplitArgs, type SplitRow } from '../components/SplitEditor';
 import { ContractNotice } from '../components/ContractNotice';
-import { WalletBar } from '../components/WalletBar';
 
 const EXPIRY_PRESETS = [
   { label: '5 min', minutes: 5 },
@@ -83,14 +82,9 @@ export function Dashboard() {
 
   return (
     <div className="stack">
-      <div className="row-between">
-        <div>
-          <h1 className="display">Merchant desk</h1>
-          <p className="lede" style={{ margin: 'var(--s-2) 0 0' }}>
-            Create a payment intent, send the link, watch it settle.
-          </p>
-        </div>
-        <WalletBar />
+      <div className="hero hero-sm">
+        <h1 className="display">Merchant desk</h1>
+        <p className="lede">Create a payment intent, send the link, watch it settle.</p>
       </div>
 
       <ContractNotice />

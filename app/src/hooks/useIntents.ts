@@ -5,6 +5,7 @@ import { PAYGATE_ADDRESS, publicClient } from '../chain';
 import { EXPECTED, INTENTS_AVAILABLE } from '../lib/paygate-interface';
 import { intentStatusFromChain, type IntentStatus } from '../lib/intent';
 import { readableError } from '../lib/wallet';
+import { DEMO_INTENTS, demoIntent, isDemo } from '../lib/demo';
 
 export type Intent = {
   id: `0x${string}`;
@@ -47,6 +48,7 @@ export function useIntents(merchant: Address | null) {
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
+    if (isDemo()) { setIntents(DEMO_INTENTS); return; }
     if (!merchant || !PAYGATE_ADDRESS || !INTENTS_AVAILABLE) { setIntents([]); return; }
     const address = PAYGATE_ADDRESS as Address;
     setLoading(true);
@@ -74,7 +76,11 @@ export function useIntents(merchant: Address | null) {
 
   useEffect(() => { void refresh(); }, [refresh]);
 
-  return { intents, loading, error, refresh, available: INTENTS_AVAILABLE && Boolean(PAYGATE_ADDRESS) };
+  return {
+    intents, loading, error, refresh,
+    available: INTENTS_AVAILABLE && Boolean(PAYGATE_ADDRESS),
+    demo: isDemo(),
+  };
 }
 
 /** A single intent, for the pay page. */
@@ -84,6 +90,7 @@ export function useIntent(id: string | null) {
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
+    if (isDemo()) { setIntent(id ? demoIntent(id) : null); return; }
     if (!id || !PAYGATE_ADDRESS || !INTENTS_AVAILABLE) { setIntent(null); return; }
     setLoading(true);
     setError(null);
@@ -103,5 +110,9 @@ export function useIntent(id: string | null) {
 
   useEffect(() => { void refresh(); }, [refresh]);
 
-  return { intent, loading, error, refresh, available: INTENTS_AVAILABLE && Boolean(PAYGATE_ADDRESS) };
+  return {
+    intent, loading, error, refresh,
+    available: INTENTS_AVAILABLE && Boolean(PAYGATE_ADDRESS),
+    demo: isDemo(),
+  };
 }

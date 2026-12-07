@@ -4,7 +4,7 @@ import { truncateAddress } from '../lib/wallet';
 import { Banner, Button, Chip } from './ui';
 
 /** Connect / wrong-network / connected, in one strip. Used by every page. */
-export function WalletBar() {
+export function WalletBar({ compact = false }: { compact?: boolean } = {}) {
   const w = useWalletContext();
 
   if (!w.address) {
@@ -12,7 +12,7 @@ export function WalletBar() {
       <div className="stack-sm">
         <div className="row">
           {w.wallets.length <= 1 ? (
-            <Button onClick={() => void w.connect()} loading={w.connecting}>
+            <Button size={compact ? 'sm' : 'md'} onClick={() => void w.connect()} loading={w.connecting}>
               {w.connecting ? 'Connecting' : 'Connect wallet'}
             </Button>
           ) : (
@@ -24,7 +24,7 @@ export function WalletBar() {
             ))
           )}
         </div>
-        {w.error && <Banner tone="error">{w.error}</Banner>}
+        {w.error && !compact && <Banner tone="error">{w.error}</Banner>}
       </div>
     );
   }
@@ -45,7 +45,7 @@ export function WalletBar() {
   return (
     <div className="row">
       <Chip>{truncateAddress(w.address, 6, 4)}</Chip>
-      {w.walletName && <span className="label">{w.walletName}</span>}
+      {w.walletName && !compact && <span className="label">{w.walletName}</span>}
       <Button variant="ghost" size="sm" onClick={w.disconnect}>Disconnect</Button>
     </div>
   );

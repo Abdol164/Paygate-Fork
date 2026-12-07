@@ -4,7 +4,6 @@ import { usePermitSupport } from '../hooks/useTUSD8';
 import { INTENT_STATUS, INTENT_STATUS_COPY, type IntentStatus } from '../lib/intent';
 import { AddressLink, Card, DataList, StatusChip } from '../components/ui';
 import { ContractNotice } from '../components/ContractNotice';
-import { WalletBar } from '../components/WalletBar';
 
 export function Overview() {
   const { config } = usePayGateConfig();
@@ -12,17 +11,14 @@ export function Overview() {
 
   return (
     <div className="stack">
-      <div className="row-between">
-        <div style={{ maxWidth: '34ch' }}>
-          <h1 className="display-lg">
-            Money that arrives <em style={{ fontStyle: 'italic', color: 'var(--amber-500)' }}>exactly</em> as agreed.
-          </h1>
-          <p className="lede" style={{ marginTop: 'var(--s-4)' }}>
-            PayGate turns a payment into an intent: a fixed amount, a named recipient, an expiry and a refund window,
-            all on chain. Humans pay it from a link. Agents pay it inside a mandate they cannot exceed.
-          </p>
-        </div>
-        <WalletBar />
+      <div className="hero">
+        <h1 className="display-lg">
+          Money that arrives <em>exactly</em> as agreed.
+        </h1>
+        <p className="lede">
+          PayGate turns a payment into an intent: a fixed amount, a named recipient, an expiry and a refund window,
+          all on chain. Humans pay it from a link. Agents pay it inside a mandate they cannot exceed.
+        </p>
       </div>
 
       <ContractNotice />

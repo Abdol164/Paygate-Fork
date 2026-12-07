@@ -7,6 +7,8 @@ import { Pay } from './pages/Pay';
 import { Subscribe } from './pages/Subscribe';
 import { Example } from './pages/Example';
 import { Overview } from './pages/Overview';
+import { System } from './pages/System';
+import { WalletBar } from './components/WalletBar';
 
 function ChainIndicator() {
   const [block, setBlock] = useState<string | null>(null);
@@ -50,6 +52,7 @@ function Routes() {
   if (path === '/subscribe') return <Subscribe planId="basic" />;
   if (path === '/merchant') return <Dashboard />;
   if (path === '/example') return <Example />;
+  if (path === '/system') return <System />;
   return <Overview />;
 }
 
@@ -66,12 +69,16 @@ function Shell() {
           </a>
           <ChainIndicator />
         </div>
-        <nav className="nav">
-          <Link to="/">Overview</Link>
-          <Link to="/merchant">Merchant</Link>
-          <Link to="/subscribe">Subscribe</Link>
-          <Link to="/example">Embed</Link>
-        </nav>
+        <div className="masthead-right">
+          <nav className="nav">
+            <Link to="/">Overview</Link>
+            <Link to="/merchant">Merchant</Link>
+            <Link to="/subscribe">Subscribe</Link>
+            <Link to="/example">Embed</Link>
+            <Link to="/system">System</Link>
+          </nav>
+          <WalletBar compact />
+        </div>
       </header>
 
       <Routes />
