@@ -380,9 +380,10 @@ that need the split to happen without a treasurer, and anyone handing a budget t
 - [OpenZeppelin Contracts](https://github.com/OpenZeppelin/openzeppelin-contracts) 5.0.2 — `Ownable2Step`,
   `Pausable`, `ReentrancyGuard`, `SafeERC20`. MIT.
 - [viem](https://viem.sh) for all chain access, [Hardhat](https://hardhat.org) for the toolchain.
-- Fonts: [Instrument Serif](https://github.com/Instrument/instrument-serif) (OFL),
-  [Inter Tight](https://rsms.me/inter/) (OFL), [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (OFL),
-  all bundled locally so the app depends on no third-party CDN at runtime.
+- Fonts: [Geist and Geist Mono](https://github.com/vercel/geist-font) (SIL Open Font License 1.1),
+  bundled locally via `@fontsource-variable` so the app depends on no third-party CDN at runtime.
+- Visual language: the palette, type and shape follow [getdesign.md](https://getdesign.md/); the
+  three-ink semantics (lime for action, orange for time, violet for protocol) are ours.
 **Prior art read, not copied.** The authorise-then-capture split that shapes the intent lifecycle is
 older than any of these, but the following were read while deciding what PayGate should be, and are
 credited for that: Base's **Commerce Payments Protocol**, Coinbase's **Commerce Onchain Payment
