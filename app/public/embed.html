@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hallow Press — Riso print — A2</title>
+<!--
+  MON-117 — the plain-page example.
+
+  A merchant's own static page, no build step, no framework. The PayGate embed
+  is the <script> tag and the <div> below it: four lines. Everything else here
+  is the merchant's own markup, left deliberately plain to show the widget does
+  not need the app's stylesheet to look right.
+-->
+<style>
+  body { margin:0; font:16px/1.6 'Geist',-apple-system,system-ui,'Segoe UI',Roboto,sans-serif; color:#1b1a17; background:#fffefb; }
+  .wrap { max-width:720px; margin:0 auto; padding:48px 24px 96px; }
+  header { border-bottom:1px solid #e0ddd6; padding-bottom:16px; margin-bottom:40px; font-weight:600; letter-spacing:.02em; }
+  h1 { font-size:32px; margin:0 0 8px; letter-spacing:-.035em; font-weight:600; }
+  .price { font-size:20px; font-weight:600; margin:0 0 24px; }
+  p { color:#64605a; max-width:52ch; }
+  .product { display:flex; gap:32px; flex-wrap:wrap; align-items:flex-start; }
+  .shot { width:200px; height:200px; border-radius:6px; flex:none;
+          background:linear-gradient(145deg,#ceff00,#9ec400 55%,#5c7300); }
+  footer { margin-top:64px; padding-top:16px; border-top:1px solid #e0ddd6; color:#8a857d; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>Hallow Press</header>
+
+  <div class="product">
+    <div>
+      <h1>Riso print — A2</h1>
+      <p class="price">0.10 tUSD8</p>
+      <p>
+        Two-colour risograph on 120gsm recycled stock. Edition of 40, signed and numbered.
+        Ships rolled within three working days.
+      </p>
+    </div>
+    <div class="shot"></div>
+  </div>
+
+  <!-- ─── PayGate embed: this is the whole integration ─────────────── -->
+  <script src="./paygate-embed.js" defer></script>
+  <div
+    data-paygate
+    data-intent="0x5f2a9c4d1b8e7a3f6c0d2e9b4a7c1f8d3e6b0a5c2d9f4e7b1a8c3d6f0e2b5a9c"
+    data-amount="100000"
+    data-reference="Riso print — A2"
+  ></div>
+  <!-- ──────────────────────────────────────────────────────────────── -->
+
+  <footer>
+    Payment settles in tUSD8 on QDay Aevum. Hallow Press never holds your keys.
+  </footer>
+</div>
+</body>
+</html>

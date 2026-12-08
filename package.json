@@ -5,7 +5,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "compile": "hardhat compile",
+    "compile": "hardhat compile && npm run abi",
     "test": "hardhat test",
     "deploy:aevum": "hardhat run scripts/deploy.js --network aevum",
     "verify:aevum": "hardhat run scripts/verify.js --network aevum",
@@ -15,7 +15,11 @@
     "spike:local": "hardhat test test/spikes.test.js",
     "app:dev": "npm --prefix app run dev",
     "app:build": "npm --prefix app run build",
-    "agent:start": "node agent/index.js"
+    "agent:start": "node agent/index.js",
+    "balances": "node scripts/balances.js",
+    "fund": "node scripts/fund.js",
+    "abi": "node scripts/gen-abi.js",
+    "deploy": "bash scripts/deploy-pages.sh"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",

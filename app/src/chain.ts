@@ -8,6 +8,10 @@ export const TUSD8_ADDRESS = (import.meta.env.VITE_TUSD8_ADDRESS ||
   '0x456569838f1d43009A91ebA4263147Afd7233483') as `0x${string}`;
 export const TUSD8_DECIMALS = 6;
 
+/** Set once MON-111 deploys PayGate; empty until then so the UI can say so. */
+export const PAYGATE_ADDRESS = (import.meta.env.VITE_PAYGATE_ADDRESS || '') as `0x${string}` | '';
+export const SUBSCRIPTIONS_ADDRESS = (import.meta.env.VITE_SUBSCRIPTIONS_ADDRESS || '') as `0x${string}` | '';
+
 export const aevum = defineChain({
   id: 44005,
   name: 'QDay Aevum',
