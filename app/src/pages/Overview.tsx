@@ -1,20 +1,27 @@
-import { aevum, PAYGATE_ADDRESS, SUBSCRIPTIONS_ADDRESS, TUSD8_ADDRESS } from '../chain';
+/**
+ * The landing page.
+ *
+ * Read top to bottom it should answer, in order: what is this, is it real,
+ * how does it work, what can I build, what does it cost me to try. Each
+ * answer is its own band separated by a hairline — the page is a sequence,
+ * not a pile of cards.
+ */
+import { parseUnits } from 'viem';
+import { aevum, PAYGATE_ADDRESS, SUBSCRIPTIONS_ADDRESS, TUSD8_ADDRESS, TUSD8_DECIMALS } from '../chain';
 import { usePayGateConfig } from '../hooks/usePayGate';
 import { usePermitSupport } from '../hooks/useTUSD8';
 import { INTENT_STATUS, INTENT_STATUS_COPY, type IntentStatus } from '../lib/intent';
 import { AddressLink, Card, DataList, LinkButton, StatusChip } from '../components/ui';
-import { GateMark } from '../components/GateMark';
 import { ContractNotice } from '../components/ContractNotice';
+import { GateMark } from '../components/GateMark';
+import { PayButton } from '../components/PayButton';
 
-/**
- * Three steps, three inks: the action, the clock, the protocol. The colour
- * coding here is the legend for the rest of the app.
- */
+/** Three steps, three inks: the action, the clock, the protocol. */
 const STEPS = [
   {
     n: '01',
     title: 'The merchant states the terms',
-    body: 'A fixed amount, a named recipient, an optional split. Written on chain before anyone pays.',
+    body: 'A fixed amount, a named recipient, an optional split across up to five of them. Written on chain before anyone pays.',
   },
   {
     n: '02',
@@ -28,20 +35,61 @@ const STEPS = [
   },
 ];
 
+const FEATURES = [
+  {
+    ink: 'var(--accent)',
+    title: 'Payment links',
+    body: 'Create an intent, send the link. The payer sees the amount, who gets paid and when it expires before they sign anything.',
+    href: '#/merchant',
+    go: 'Open the merchant desk',
+  },
+  {
+    ink: 'var(--violet)',
+    title: 'A button for your own page',
+    body: 'PayButton renders into a shadow root, so your CSS and ours can never collide. Three lines, no iframe, no redirect.',
+    href: '#/example',
+    go: 'See it on a page',
+  },
+  {
+    ink: 'var(--orange)',
+    title: 'Subscriptions that lapse honestly',
+    body: 'A plan pulls on a schedule. A failed pull is recorded, retried, then the subscription lapses — it never quietly drains an account.',
+    href: '#/subscribe',
+    go: 'Grant a mandate',
+  },
+  {
+    ink: 'var(--violet)',
+    title: 'Budgets for agents',
+    body: 'Give an agent a per-payment cap, a total cap, an expiry and a merchant allowlist. The cap is enforced on chain, not inside the agent.',
+    href: '#/system',
+    go: 'Read the system',
+  },
+];
+
+const SNIPPET = `import { PayButton } from '@paygate/react'
+
+<PayButton
+  intentId={intentId}
+  amount={100000n}        // 0.10 tUSD8, 6 decimals
+  reference="Riso print — A2"
+/>`;
+
+const DEMO_INTENT = '0x5f2a9c4d1b8e7a3f6c0d2e9b4a7c1f8d3e6b0a5c2d9f4e7b1a8c3d6f0e2b5a9c';
+
 export function Overview() {
   const { config } = usePayGateConfig();
   const permit = usePermitSupport();
 
+  const feeBps = config?.defaultPlatformFeeBps ?? 300;
+  const maxRecipients = config?.maxRecipients ?? 5;
+
   return (
-    <div className="stack">
-      <div className="hero">
-        <div className="hero-lead">
-          <GateMark />
+    <div>
+      <section className="lp-hero">
+        <div className="lp-hero-copy">
           <h1 className="display-lg">
             Money that arrives <em>exactly</em> as agreed.
           </h1>
-        </div>
-        <div className="hero-aside">
           <p className="lede">
             PayGate turns a payment into an intent: a fixed amount, a named recipient, an expiry and a refund
             window, all on chain. Humans pay it from a link. Agents pay it inside a mandate they cannot exceed.
@@ -51,50 +99,139 @@ export function Overview() {
             <LinkButton href="#/example">See it on a page</LinkButton>
           </div>
         </div>
-      </div>
+        <div className="lp-hero-art">
+          <GateMark size="lg" />
+        </div>
+      </section>
 
       <ContractNotice />
 
-      <div className="steps">
-        {STEPS.map((step) => (
-          <div className="step" key={step.n}>
-            <span className="step-n">{step.n}</span>
-            <h3>{step.title}</h3>
-            <p>{step.body}</p>
+      <section className="section">
+        <div className="stats">
+          <div className="stat">
+            <span className="stat-v">{aevum.id}</span>
+            <span className="stat-k">QDay Aevum testnet, live now</span>
           </div>
-        ))}
-      </div>
-
-      <div className="grid-2" style={{ alignItems: 'start' }}>
-        <Card title="Lifecycle" hint="Every payment moves through these, and only these.">
-          <div className="stack-sm">
-            {INTENT_STATUS.map((status) => (
-              <div key={status} className="row-between">
-                <StatusChip status={status as IntentStatus} />
-                <span className="muted" style={{ fontSize: 'var(--fs-sm)', textAlign: 'right', flex: '1 1 14ch' }}>
-                  {INTENT_STATUS_COPY[status as IntentStatus]}
-                </span>
-              </div>
-            ))}
+          <div className="stat">
+            <span className="stat-v">{(feeBps / 100).toFixed(2)}%</span>
+            <span className="stat-k">Platform fee, capped in the contract</span>
           </div>
-        </Card>
+          <div className="stat">
+            <span className="stat-v">{maxRecipients}</span>
+            <span className="stat-k">Split recipients per intent</span>
+          </div>
+          <div className="stat">
+            <span className="stat-v">33</span>
+            <span className="stat-k">Contract tests, attack gallery included</span>
+          </div>
+        </div>
+      </section>
 
-        <Card title="On chain" hint="Live, read from the RPC on every load.">
-          <DataList
-            rows={[
-              { label: 'Network', value: `${aevum.name} · ${aevum.id}` },
-              { label: 'tUSD8', value: <AddressLink address={TUSD8_ADDRESS} /> },
-              { label: 'PayGate', value: PAYGATE_ADDRESS ? <AddressLink address={PAYGATE_ADDRESS} /> : <span className="subtle">not deployed</span> },
-              { label: 'Subscriptions', value: SUBSCRIPTIONS_ADDRESS ? <AddressLink address={SUBSCRIPTIONS_ADDRESS} /> : <span className="subtle">not deployed</span> },
-              { label: 'Platform fee', value: config ? `${(config.defaultPlatformFeeBps / 100).toFixed(2)}% · cap ${(config.maxPlatformFeeBps / 100).toFixed(2)}%` : '3.00% · cap 10.00%' },
-              {
-                label: 'EIP-2612 permit',
-                value: permit == null ? <span className="subtle">checking</span> : permit ? 'supported' : 'not supported',
-              },
-            ]}
-          />
-        </Card>
-      </div>
+      <section className="section">
+        <div className="section-head">
+          <span className="label">How it works</span>
+          <h2>Three gates, and a payment that clears them in order.</h2>
+          <p>
+            Nothing here is a promise made off chain and honoured later. The terms, the clock and the
+            settlement are all the same object.
+          </p>
+        </div>
+        <div className="steps">
+          {STEPS.map((step) => (
+            <div className="step" key={step.n}>
+              <span className="step-n">{step.n}</span>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-head">
+          <span className="label">What you can build</span>
+          <h2>One primitive, four surfaces.</h2>
+          <p>Every one of these is the same intent underneath, so a refund works the same way whichever made it.</p>
+        </div>
+        <div className="features">
+          {FEATURES.map((f) => (
+            <article className="feature" key={f.title} style={{ ['--ink' as string]: f.ink }}>
+              <h3>{f.title}</h3>
+              <p>{f.body}</p>
+              <a className="feature-go" href={f.href}>{f.go} →</a>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-head">
+          <span className="label">Embed</span>
+          <h2>Three lines on a page you already have.</h2>
+          <p>The intent is created server-side; the button only needs its id.</p>
+        </div>
+        <div className="showcase">
+          <div className="codeblock">{SNIPPET}</div>
+          <div className="showcase-art">
+            <PayButton
+              intentId={DEMO_INTENT}
+              amount={parseUnits('0.10', TUSD8_DECIMALS)}
+              reference="Riso print — A2"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-head">
+          <span className="label">The detail</span>
+          <h2>Every state a payment can be in, and where it lives.</h2>
+        </div>
+        <div className="grid-2" style={{ alignItems: 'start' }}>
+          <Card title="Lifecycle" hint="Every payment moves through these, and only these.">
+            <div className="stack-sm">
+              {INTENT_STATUS.map((status) => (
+                <div key={status} className="row-between">
+                  <StatusChip status={status as IntentStatus} />
+                  <span className="muted" style={{ fontSize: 'var(--fs-sm)', textAlign: 'right', flex: '1 1 14ch' }}>
+                    {INTENT_STATUS_COPY[status as IntentStatus]}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Card title="On chain" hint="Live, read from the RPC on every load.">
+            <DataList
+              rows={[
+                { label: 'Network', value: `${aevum.name} · ${aevum.id}` },
+                { label: 'tUSD8', value: <AddressLink address={TUSD8_ADDRESS} /> },
+                { label: 'PayGate', value: PAYGATE_ADDRESS ? <AddressLink address={PAYGATE_ADDRESS} /> : <span className="subtle">not deployed</span> },
+                { label: 'Subscriptions', value: SUBSCRIPTIONS_ADDRESS ? <AddressLink address={SUBSCRIPTIONS_ADDRESS} /> : <span className="subtle">not deployed</span> },
+                { label: 'Platform fee', value: `${(feeBps / 100).toFixed(2)}% · cap ${((config?.maxPlatformFeeBps ?? 1000) / 100).toFixed(2)}%` },
+                {
+                  label: 'EIP-2612 permit',
+                  value: permit == null ? <span className="subtle">checking</span> : permit ? 'supported by tUSD8' : 'not supported',
+                },
+              ]}
+            />
+          </Card>
+        </div>
+      </section>
+
+      <section className="section" style={{ borderTop: 0 }}>
+        <div className="cta-band">
+          <GateMark />
+          <h2 className="display">Make one payment behave.</h2>
+          <p>
+            It takes an amount and an address. The link you get back works in any wallet on chain {aevum.id}.
+          </p>
+          <div className="hero-actions">
+            <LinkButton href="#/merchant" variant="primary">Create an intent</LinkButton>
+            <LinkButton href="#/system">Read the design system</LinkButton>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

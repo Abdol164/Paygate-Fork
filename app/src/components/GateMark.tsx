@@ -10,9 +10,9 @@
  * main thread during a demo. `prefers-reduced-motion` stops it dead and leaves
  * a legible static mark, which is why the bars have a visible resting state.
  */
-export function GateMark() {
+export function GateMark({ size = 'md' }: { size?: 'md' | 'lg' } = {}) {
   return (
-    <div className="gate" role="img" aria-label="PayGate: a payment clearing three gates — terms, time, settlement">
+    <div className={size === 'lg' ? 'gate gate-lg' : 'gate'} role="img" aria-label="PayGate: a payment clearing three gates — terms, time, settlement">
       <span className="gate-bar" />
       <span className="gate-bar" />
       <span className="gate-bar" />
