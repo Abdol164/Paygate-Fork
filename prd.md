@@ -51,11 +51,11 @@ The demo runs 3 minutes in five scenes, and each scene ends on a transaction has
 
 | Time | Screen | What happens | Proof shown |
 | --- | --- | --- | --- |
-| 0:00 to 0:25 | Merchant dashboard | Merchant creates a 50 tUSD8 intent with an expiry, a 60 s refund window and a platform split; gets a pay link; intent shows PENDING | `IntentCreated` event |
+| 0:00 to 0:25 | Merchant dashboard | Merchant creates a 0.10 tUSD8 intent with an expiry, a 60 s refund window and a platform split; gets a pay link; intent shows PENDING | `IntentCreated` event |
 | 0:25 to 1:00 | Customer pay page | Customer opens the link and pays; intent flips to PAID; after the window anyone calls finalize and 48.5 goes to the merchant, 1.5 to the platform | `IntentPaid`, `IntentFinalized`, two balances |
-| 1:00 to 1:35 | Subscription | Customer approves tUSD8 once and subscribes at 10 tUSD8 per interval; first pull runs; then the allowance is drained and the next pull emits a failure event without reverting | `PullSucceeded`, `PullFailed` |
+| 1:00 to 1:35 | Subscription | Customer approves tUSD8 once and subscribes at 0.05 tUSD8 every 60 s; first pull runs; then the allowance is drained and the next pull emits a failure event without reverting | `PullSucceeded`, `PullFailed` |
 | 1:35 to 2:15 | Refund and integration | Customer pays a second intent and refunds inside the window; funds return; then the four-line `<PayButton />` snippet is shown working on a plain page | `IntentRefunded`, the snippet |
-| 2:15 to 3:00 | Agent under a spending mandate | Payer grants the agent a mandate capped at 20 tUSD8 per period; the agent pays an intent and prints its fulfilment message; the payer revokes; the agent's next payment is refused on-chain and the agent logs the refusal | `MandateGranted`, `MandatePaid`, `MandateRevoked`, the reverted call |
+| 2:15 to 3:00 | Agent under a spending mandate | Payer grants the agent a mandate capped at 0.10 tUSD8 per hour; the agent pays an intent and prints its fulfilment message; the payer revokes; the agent's next payment is refused on-chain and the agent logs the refusal | `MandateGranted`, `MandatePaid`, `MandateRevoked`, the reverted call |
 
 ## Architecture
 

@@ -59,8 +59,13 @@ scripts/
   balances.js          tQDAY + tUSD8 across every role account
   fund.js              fan funds out from one faucet-eligible address
   gen-abi.js           regenerates app/src/lib/abi.ts from the artifacts
+  deploy.js, verify.js deploy to Aevum (Cancun-opcode scan first), verify on Blockscout
+  create-plan.js       the demo subscription plan
+  keeper.js            pulls due subscription charges
 agent/
-  index.js             the payment agent that spends inside a mandate
+  index.js             the payment agent: pays via payWithMandate, refuses and explains
+  mandate.js           grant / show / revoke the mandate; create demo intents
+  chain.js             shared chain + key handling
 app/
   src/pages/           Overview · Merchant · Pay · Subscribe · Embed
   src/components/      UI primitives and <PayButton />
@@ -97,6 +102,7 @@ npm run compile               # compiles contracts, regenerates the app ABI
 npm test                      # 33 contract + attack-gallery tests
 npm run deploy:aevum          # deploy PayGate + Subscriptions to Aevum (needs DEPLOYER_PRIVATE_KEY)
 npm run verify:aevum          # verify source on Blockscout
+npm run plan:aevum            # create the demo subscription plan
 npm --prefix app install
 npm run app:dev               # http://localhost:5173
 ```
@@ -139,8 +145,8 @@ relative and routing is hash-based.
 - **Testnet only.** Nothing here has been audited and it must not hold real money.
 - **Demo timings are compressed** — a 60-second refund window and a 60-second subscription cycle, so
   a full lifecycle fits in a three-minute demo. Production values would be days.
-- **Subscription pulls need a caller.** There is no on-chain scheduler; the agent or a cron triggers
-  each cycle. A missed trigger delays a pull, it does not lose it.
+- **Subscription pulls need a caller.** There is no on-chain scheduler; `npm run keeper` (or any
+  cron) triggers each cycle. A missed trigger delays a pull; missed periods are not back-charged.
 - **Split recipients are capped at 5** to bound gas on settlement.
 - **Aevum is Shanghai, not Cancun.** `TSTORE` and `MCOPY` are invalid opcodes on this chain, so the
   contracts compile with `evmVersion: "shanghai"` and use the plain `ReentrancyGuard`. A default
@@ -149,110 +155,139 @@ relative and routing is hash-based.
   no sponsored transactions. A payer needs tQDAY for gas today.
 - **The platform fee is owner-settable** up to a hard 10% cap written into the contract. The owner
   has no function that can move or custody user funds — only fee parameters and pausing new intents.
-- **Amounts in the demo are small** (0.05–0.10 tUSD8) because the faucet gives 1 tUSD8 a day. The
+- **Amounts in the demo are small** (0.01–0.10 tUSD8) because the faucet gives 1 tUSD8 a day. The
   contract handles any amount; the demo is poor, not the protocol.
 
 ## Contract API
 
-> Deployed addresses and transaction hashes land here after MON-111. Until then the table below is
-> the interface the frontend and agent are written against — see
-> `app/src/lib/paygate-interface.ts`, which is the single place either side needs to change if a
-> signature moves.
+> Deployed addresses and deploy transaction hashes are written to
+> [`deployments/aevum.json`](deployments/aevum.json) by `npm run deploy:aevum`. The ABIs the app uses are generated from these contracts
+> (`npm run abi`).
 
-### PayGate
+### PayGate — intents, splits, refunds, mandates
 
 | Function | Caller | Effect |
 |---|---|---|
-| `createIntent(merchant, amount, expiresAt, refundWindow, recipients[], bps[], reference)` | merchant | Creates a `PENDING` intent, returns its `bytes32` id |
-| `pay(id)` | payer | Pulls `amount` tUSD8, moves the intent to `PAID`, opens the refund window |
-| `payWithPermit(id, deadline, v, r, s)` | payer | As `pay`, taking approval from an EIP-2612 signature — one signature, no approval transaction |
-| `refund(id)` | payer | Full refund inside the window → `REFUNDED` |
-| `refundPartial(id, amount)` | merchant | Partial refund inside the window |
-| `finalize(id)` | anyone | After the window, settles the split and the fee → `FINALIZED` |
-| `cancel(id)` | merchant | Cancels an unpaid intent |
-| `getIntent(id)` | view | The full intent struct |
-| `intentsOf(address)` | view | Every intent id for a merchant |
-| `setPlatformFee(recipient, feeBps)` | owner | Fee parameters only — capped at `MAX_PLATFORM_FEE_BPS` |
-| `pause()` / `unpause()` | owner | Stops *new* intents. Existing intents stay payable, refundable and finalisable |
+| `createIntent(merchant, amount, expiresAt, refundSeconds, recipients[], bps[], reference)` | merchant | Creates a `Pending` intent and returns its `bytes32` id. Empty `recipients` means 100% to the merchant. Up to 5 recipients; `bps` must sum to 10,000 |
+| `createIntent(CreateIntentParams)` | merchant | Same, with an explicit id, metadata hash and optional custom fee (≤ 10%) |
+| `pay(id)` | payer | Pulls exactly `amount` tUSD8 (balance-delta checked). With a refund window → `Paid`; without → settles at once → `Finalized` |
+| `refund(id)` | payer | Full refund inside the window, if the intent allows payer refunds → `Refunded` |
+| `merchantRefund(id, amount)` | merchant | Full or partial refund inside the window |
+| `finalize(id)` | anyone | After the window, settles fee + split → `Finalized` |
+| `cancel(id)` | merchant | Cancels an unpaid intent → `Cancelled` |
+| `expire(id)` | anyone | Marks an unpaid intent past its expiry → `Expired` |
+| `grantMandate(mandateId, spender, capPerPeriod, period, expiry, allowedMerchants[])` | payer | Lets `spender` (an agent) pay intents from the payer's allowance, capped per period, until `expiry`, optionally only to listed merchants. `mandateId = 0x0` derives one |
+| `payWithMandate(mandateId, intentId)` | spender | Pays an intent under the mandate; reverts if over the cap, expired, revoked, wrong spender or merchant not allowed |
+| `revoke(mandateId)` | payer | Ends the mandate, effective the same block |
+| `getIntent(id)` · `getIntentSplits(id)` · `intentsOf(merchant)` | view | Intent struct, its split, a merchant's intent ids |
+| `getMandate(id)` · `isMerchantAllowed(id, merchant)` · `mandatesOfPayer(a)` · `mandatesOfSpender(a)` | view | Mandate incl. `remainingInPeriod` |
+| `setPlatformFee(recipient, feeBps)` | owner | Fee parameters only — capped at `MAX_PLATFORM_FEE_BPS` (10%) |
+| `pause()` / `unpause()` | owner | Stops *new* intents and mandates. Existing intents stay payable, refundable and finalisable |
 
-**Events:** `IntentCreated(id, merchant, amount, expiresAt)`, `IntentPaid(id, payer, amount)`,
-`IntentRefunded(id, to, amount)`, `IntentFinalized(id, netToMerchant, fee)`,
-`IntentCancelled(id)`, `PlatformFeeUpdated(recipient, feeBps)`.
+**Statuses:** `Pending · Paid · Finalized · Refunded · Expired · Cancelled`.
 
-**Reverts:** `ZeroAddress()`, `FeeAboveCap(requestedBps, maxBps)`, `IntentNotFound(id)`,
-`IntentNotPending(id, status)`, `IntentExpired(id)`, `RefundWindowClosed(id)`,
-`RefundWindowOpen(id)`, `NotPayer(caller)`, `NotMerchant(caller)`, `SplitNot100(totalBps)`,
-`TooManyRecipients(count, max)`.
+**Events:** `IntentCreated`, `IntentPaid`, `IntentRefunded`, `IntentFinalized`, `IntentCancelled`,
+`IntentExpired`, `MandateGranted`, `MandatePaid`, `MandateRevoked`, `PlatformFeeUpdated`.
+
+**Reverts (custom errors):** `InvalidAmount`, `InvalidExpiry`, `InvalidSplitCount`, `InvalidSplitSum`,
+`IntentNotFound`, `InvalidIntentStatus`, `IntentIsExpired`, `NotMerchant`, `NotPayer`,
+`ExactAmountRequired`, `PayerRefundDisabled`, `RefundWindowClosed`, `RefundWindowActive`,
+`InvalidRefundAmount`, `MandateNotFound`, `NotMandateSpender`, `NotMandatePayer`, `MandateIsRevoked`,
+`MandateExpired`, `MerchantNotAllowed`, `MandateCapExceeded`, `FeeAboveCap`, `ZeroAddress`.
 
 **Owner powers, stated plainly:** the owner can change the fee recipient and the fee (up to a 10%
 cap written into the contract) and can pause new intents. There is no function — not one — that
 lets the owner move, withdraw or redirect a user's funds.
 
-### Subscriptions
+### Subscriptions — plans and pull cycles
 
 | Function | Caller | Effect |
 |---|---|---|
-| `createPlan(merchant, amount, interval)` | merchant | Defines a recurring charge |
-| `subscribe(planId)` | payer | Starts a subscription against a granted mandate |
-| `pull(subscriptionId)` | anyone | Collects one due cycle; emits `PullFailed` instead of reverting when it cannot |
-| `cancel(subscriptionId)` | payer | Stops all future pulls |
+| `createSimplePlan(amount, interval, maxFailures, metadataHash)` | merchant | A plan paying 100% to the merchant. `maxFailures = 0` means the default, 3 |
+| `createPlan(CreatePlanParams)` | merchant | A plan with a split and optional custom fee |
+| `setPlanActive(planId, active)` | merchant | Opens or closes a plan to new subscribers |
+| `subscribe(planId)` | payer | Takes the first charge now and schedules the next at `now + interval` |
+| `pull(subId)` | anyone | Collects one due charge. Short on balance or allowance → emits `PullFailed` and returns `false` instead of reverting |
+| `cancel(subId)` | subscriber | Stops all future pulls → `Cancelled` |
+| `getPlan(id)` · `getSubscription(id)` · `plansOf(m)` · `subscriptionsOf(s)` · `subscriptionsOfPlan(id)` | view | |
 
-A failed pull never reverts the transaction — it emits `PullFailed(subscriptionId, reason)` and
-increments a counter. After `DEFAULT_MAX_FAILURES` (3) the subscription lapses. Reverting would let
-one broken subscription block a batch of pulls.
+A failed pull never reverts, so one broken subscription cannot block a batch. After `maxFailures`
+consecutive failures the subscription becomes `Lapsed`. Missed periods are never back-charged.
+
+**Events:** `PlanCreated`, `PlanStatusUpdated`, `Subscribed`, `PullSucceeded`, `PullFailed`,
+`SubscriptionCancelled`, `SubscriptionLapsed`, `PlatformFeeUpdated`.
 
 ## API examples
 
-Every workflow, as the viem call the app actually makes.
+Every workflow, as the viem call the app and scripts make.
 
 ```ts
-import { createWalletClient, custom, parseUnits } from 'viem'
+import { createPublicClient, createWalletClient, custom, http, parseUnits } from 'viem'
 import { aevum } from './chain'
-import { PAYGATE_ABI } from './lib/abi'
+import { PAYGATE_ABI, SUBSCRIPTIONS_ABI, ERC20_ABI } from './lib/abi'
 
-const client = createWalletClient({ chain: aevum, transport: custom(window.ethereum) })
+const pub = createPublicClient({ chain: aevum, transport: http() })
+const wallet = createWalletClient({ chain: aevum, transport: custom(window.ethereum) })
+const [account] = await wallet.getAddresses()
 
-// 1. Merchant creates an intent — 0.10 tUSD8, 1 hour to pay, 60s refund window,
-//    settled 70/30 between two recipients.
-const id = await client.writeContract({
-  address: PAYGATE, abi: PAYGATE_ABI, functionName: 'createIntent',
-  args: [
-    merchant,
-    parseUnits('0.10', 6),
-    BigInt(Math.floor(Date.now() / 1000) + 3600),
-    60n,
-    [artist, studio],
-    [7000, 3000],
-    'order-1042',
-  ],
+// 1. Merchant creates an intent — 0.10 tUSD8, 1 hour to pay, 60 s refund window,
+//    settled 70/30 between two recipients. Simulate first to learn the id.
+const { request, result: id } = await pub.simulateContract({
+  account, address: PAYGATE, abi: PAYGATE_ABI, functionName: 'createIntent',
+  args: [merchant, parseUnits('0.10', 6), BigInt(Math.floor(Date.now() / 1000) + 3600),
+         60n, [artist, studio], [7000, 3000], 'order-1042'],
 })
+await wallet.writeContract(request)
 
-// 2. Payer pays. Needs an allowance first…
-await client.writeContract({
-  address: TUSD8, abi: ERC20_ABI, functionName: 'approve', args: [PAYGATE, amount],
-})
-await client.writeContract({ address: PAYGATE, abi: PAYGATE_ABI, functionName: 'pay', args: [id] })
-
-// …or, because tUSD8 implements EIP-2612, with no approval transaction at all:
-const signature = await client.signTypedData({ /* Permit */ })
-await client.writeContract({
-  address: PAYGATE, abi: PAYGATE_ABI, functionName: 'payWithPermit',
-  args: [id, deadline, v, r, s],
-})
+// 2. Payer approves once, then pays.
+await wallet.writeContract({ account, address: TUSD8, abi: ERC20_ABI, functionName: 'approve', args: [PAYGATE, amount] })
+await wallet.writeContract({ account, address: PAYGATE, abi: PAYGATE_ABI, functionName: 'pay', args: [id] })
 
 // 3. Payer changes their mind, inside the window.
-await client.writeContract({ address: PAYGATE, abi: PAYGATE_ABI, functionName: 'refund', args: [id] })
+await wallet.writeContract({ account, address: PAYGATE, abi: PAYGATE_ABI, functionName: 'refund', args: [id] })
 
-// 4. Window closes; anyone can settle it.
-await client.writeContract({ address: PAYGATE, abi: PAYGATE_ABI, functionName: 'finalize', args: [id] })
+// 4. Window closes; anyone can settle the split.
+await wallet.writeContract({ account, address: PAYGATE, abi: PAYGATE_ABI, functionName: 'finalize', args: [id] })
 
-// 5. Subscription: grant once, then each cycle is a pull.
-await client.writeContract({ address: SUBSCRIPTIONS, abi: SUBS_ABI, functionName: 'subscribe', args: [planId] })
-await client.writeContract({ address: SUBSCRIPTIONS, abi: SUBS_ABI, functionName: 'pull', args: [subId] })
+// 5. Subscription: approve, subscribe (first charge now), then a keeper pulls each period.
+await wallet.writeContract({ account, address: SUBSCRIPTIONS, abi: SUBSCRIPTIONS_ABI, functionName: 'subscribe', args: [planId] })
+await wallet.writeContract({ account, address: SUBSCRIPTIONS, abi: SUBSCRIPTIONS_ABI, functionName: 'pull', args: [subId] })
 
-// 6. Agent pays inside a mandate it cannot exceed — see agent/index.js.
-//    node agent/index.js            dry run, prints every decision
-//    node agent/index.js --yes      signs
+// 6. Agent mandate: the owner grants 0.10 tUSD8 per hour for a day, one merchant only…
+await wallet.writeContract({
+  account, address: PAYGATE, abi: PAYGATE_ABI, functionName: 'grantMandate',
+  args: [zeroHash, agentAddress, parseUnits('0.10', 6), 3600n,
+         BigInt(Math.floor(Date.now() / 1000) + 86400), [merchant]],
+})
+// …the agent pays with its own key, and the contract enforces the cap…
+await agentWallet.writeContract({ address: PAYGATE, abi: PAYGATE_ABI, functionName: 'payWithMandate', args: [mandateId, id] })
+// …and the owner can stop it in one transaction.
+await wallet.writeContract({ account, address: PAYGATE, abi: PAYGATE_ABI, functionName: 'revoke', args: [mandateId] })
+```
+
+### The agent, from the command line
+
+```bash
+npm run agent:mandate -- grant --cap 0.10 --period 3600 --hours 24 --yes   # owner (CUSTOMER) grants
+npm run agent:mandate -- intent 0.04 --ref api-1 --yes                     # merchant bills the agent
+npm run agent:start                                                        # dry run: every decision, nothing signed
+npm run agent:start -- --yes                                               # pays inside the mandate
+npm run agent:start -- --intent 0x… --yes --force                          # skip the local check; watch the chain refuse
+npm run agent:mandate -- revoke --yes                                      # owner stops it
+npm run agent:start -- --watch --yes                                       # stay up, pay new intents as they appear
+```
+
+A local run of that sequence: two intents (0.04, 0.05) paid, the third (0.05) refused locally
+because only 0.01 was left; with `--force` the chain refused it with
+`MandateCapExceeded(…, 50000, 10000)`; after `revoke`, both the agent and the chain
+(`MandateIsRevoked`) refused everything.
+
+### Subscriptions, from the command line
+
+```bash
+npm run plan:aevum                  # merchant creates the demo plan; prints VITE_DEMO_PLAN_ID
+npm run keeper                      # dry run: what is due
+npm run keeper -- --yes --loop      # pull due charges every 30 s
 ```
 
 ## Environment
@@ -262,19 +297,22 @@ await client.writeContract({ address: SUBSCRIPTIONS, abi: SUBS_ABI, functionName
 | `AEVUM_RPC_URL` | Chain 44005 JSON-RPC | `https://rpc-test.qday.info` |
 | `AEVUM_EXPLORER_URL` | Explorer root, used for tx links | `https://explorer-test.qday.info` |
 | `TUSD8_ADDRESS` | Settlement token | `0x4565…3483` |
-| `PAYGATE_ADDRESS` | PayGate, after deployment | `0x…` |
-| `SUBSCRIPTIONS_ADDRESS` | Subscriptions, after deployment | `0x…` |
+| `PAYGATE_ADDRESS` | PayGate; falls back to `deployments/aevum.json` | `0x…` |
+| `SUBSCRIPTIONS_ADDRESS` | Subscriptions; falls back to `deployments/aevum.json` | `0x…` |
 | `DEPLOYER_PRIVATE_KEY` | Deploys contracts | `0x…` (testnet only) |
-| `MERCHANT_PRIVATE_KEY` | Demo merchant | `0x…` |
-| `CUSTOMER_PRIVATE_KEY` | Demo payer | `0x…` |
+| `MERCHANT_PRIVATE_KEY` | Demo merchant; creates intents and the demo plan; keeper default | `0x…` |
+| `CUSTOMER_PRIVATE_KEY` | Demo payer; owns the agent's mandate | `0x…` |
 | `SUBSCRIBER_PRIVATE_KEY` | Demo subscriber | `0x…` |
-| `AGENT_PRIVATE_KEY` | The payment agent's own key | `0x…` |
+| `AGENT_PRIVATE_KEY` | The payment agent's own key — it never holds the owner's key | `0x…` |
 | `PLATFORM_PRIVATE_KEY` | Fee recipient | `0x…` |
-| `AGENT_MAX_PER_INTENT` | Mandate: largest single payment | `0.10` |
-| `AGENT_MAX_TOTAL` | Mandate: lifetime budget | `0.50` |
-| `AGENT_MANDATE_EXPIRES_AT` | Mandate: unix expiry, blank = 24h | `1765200000` |
-| `AGENT_ALLOWED_MERCHANTS` | Mandate: comma-separated allow-list, blank = any | `0x6A1c…,0xad43…` |
-| `VITE_*` | The same RPC/explorer/address values, exposed to the browser | — |
+| `AGENT_MAX_PER_PERIOD` | Default cap when granting a mandate | `0.10` |
+| `AGENT_PERIOD_SECONDS` | Default mandate period | `3600` |
+| `AGENT_ALLOWED_MERCHANTS` | Comma-separated allow-list; blank = the merchant key's address | `0x6A1c…,0xad43…` |
+| `AGENT_MANDATE_ID` | Override the mandate saved in `agent/.mandate.json` | `0x…` |
+| `KEEPER_ROLE` | Which role's key signs subscription pulls | `MERCHANT` |
+| `VITE_PAYGATE_ADDRESS`, `VITE_SUBSCRIPTIONS_ADDRESS`, `VITE_TUSD8_ADDRESS` | Contract addresses, exposed to the browser | `0x…` |
+| `VITE_DEMO_PLAN_ID` | Plan shown at `/subscribe` | `0x…` (from `npm run plan:aevum`) |
+| `VITE_AEVUM_RPC_URL`, `VITE_AEVUM_EXPLORER_URL` | Same as above, for the browser | — |
 
 `.env` is gitignored and never committed. `.env.example` carries the shape and no values.
 
@@ -311,7 +349,7 @@ Verified by `test/attack-gallery.test.js` (`hardhat test`):
 | Owner overreach | `Ownable2Step`; owner can set fees under a hard cap and pause new intents, and has no path to user funds |
 | Rounding dust in splits | Basis points truncate; the remainder goes to the first recipient so no wei is stranded |
 | Replayed permits | EIP-2612 nonces, enforced by the token |
-| Agent overspend | Capped per intent and in total, expiring, revocable — enforced on chain and refused locally before signing |
+| Agent overspend | On-chain mandate: cap per period, expiry, merchant allow-list, instant revoke. `payWithMandate` enforces it; the agent also refuses locally before signing |
 
 ## Roadmap
 
@@ -323,7 +361,7 @@ chain 44005, so the mechanism works; what is missing is the relayer.
 
 **Path to mainnet.** An audit is the gate, and nothing moves until one is done. Before that:
 replace the compressed demo timings with real ones, move the fee recipient behind a multisig,
-add an on-chain allow-list for agent mandates, and run a public testnet period long enough to see
+add EIP-2612 permit payments (one signature, no approval transaction), and run a public testnet period long enough to see
 real refund disputes. QDay's ERC-4337 setup is not yet published for this testnet; when it is,
 sponsored payment transactions become the better path for first-time payers than a bespoke relayer.
 

@@ -51,7 +51,7 @@ function Routes() {
   const sub = matchRoute('/subscribe/:plan', path);
   if (sub) return <Subscribe planId={sub.plan} />;
 
-  if (path === '/subscribe') return <Subscribe planId="basic" />;
+  if (path === '/subscribe') return <Subscribe planId="demo" />;
   if (path === '/merchant') return <Dashboard />;
   if (path === '/example') return <Example />;
   if (path === '/system') return <System />;
