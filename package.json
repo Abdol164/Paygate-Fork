@@ -7,6 +7,8 @@
   "scripts": {
     "compile": "hardhat compile",
     "test": "hardhat test",
+    "deploy:aevum": "hardhat run scripts/deploy.js --network aevum",
+    "verify:aevum": "hardhat run scripts/verify.js --network aevum",
     "spike:guard": "hardhat run scripts/spikes/run-guard-probe.js --network aevum",
     "spike:tusd8": "hardhat run scripts/spikes/run-tusd8-probe.js --network aevum",
     "spike:eip712": "hardhat run scripts/spikes/run-eip712-probe.js --network aevum",

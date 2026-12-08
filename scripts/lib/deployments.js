@@ -18,6 +18,17 @@ function readDeployment() {
   return JSON.parse(fs.readFileSync(DEPLOYMENT_FILE, "utf8"));
 }
 
+function updateContractRecord(networkName, key, record) {
+  if (networkName !== "aevum") return;
+  const data = readDeployment();
+  data.contracts = data.contracts || {};
+  data.contracts[key] = {
+    ...record,
+    updatedAt: new Date().toISOString(),
+  };
+  fs.writeFileSync(DEPLOYMENT_FILE, JSON.stringify(data, null, 2) + "\n", "utf8");
+}
+
 function updateSpikeRecord(networkName, key, record) {
   if (networkName !== "aevum") return;
   const data = readDeployment();
@@ -74,6 +85,7 @@ function scanForCancunOpcodes(hexBytecode) {
 
 module.exports = {
   readDeployment,
+  updateContractRecord,
   updateSpikeRecord,
   scanForCancunOpcodes,
 };
