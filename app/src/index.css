@@ -131,6 +131,31 @@ code { font-size: 0.9em; color: var(--violet); }
   height: 2px; background: var(--accent); border-radius: 1px;
 }
 
+/* ---- Wallet picker ---------------------------------------------------- */
+.wallet-menu { position: relative; }
+.wallet-pop {
+  position: absolute; top: calc(100% + var(--s-2)); right: 0; z-index: 30;
+  display: grid; gap: 2px;
+  min-width: 212px; padding: var(--s-2);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+}
+.wallet-pop-head { padding: var(--s-2) var(--s-2) var(--s-1); }
+.wallet-opt {
+  display: flex; align-items: center; gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  font-family: var(--font-sans); font-size: var(--fs-sm); font-weight: var(--fw-medium);
+  color: var(--text-body); text-align: left;
+  background: transparent; border: 0; border-radius: var(--r-sm);
+  cursor: pointer; width: 100%;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.wallet-opt:hover { background: var(--panel-2); color: var(--text); }
+.wallet-opt img { border-radius: 4px; flex: none; }
+.wallet-opt-dot { width: 18px; height: 18px; border-radius: 4px; background: var(--panel-3); flex: none; }
+
 /* ---- Footer ----------------------------------------------------------- */
 .footer { border-top: 1px solid var(--border-soft); background: var(--bg-sunken); }
 .footer .rail {
@@ -322,6 +347,74 @@ a.btn-secondary:hover { color: var(--text); }
 .hero-aside { display: grid; gap: var(--s-5); justify-items: start; }
 .hero .lede { margin: 0; max-width: 46ch; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+
+/* ---- The mark, at hero scale ------------------------------------------ */
+/*
+ * Geometry lives in custom properties because the token's travel distance is
+ * the gate's width, and a percentage in translateX would resolve against the
+ * token's own 18px instead. Bar delays are tuned so each gate lights as the
+ * payment reaches it: bar centre k is at (k*0.5 + ...) along the run.
+ */
+.hero-lead { display: grid; gap: var(--s-6); justify-items: start; }
+
+.gate {
+  --bar-w: clamp(22px, 2.9vw, 38px);
+  --bar-gap: clamp(12px, 1.6vw, 20px);
+  --tok: clamp(12px, 1.5vw, 18px);
+  --run: calc(3 * var(--bar-w) + 2 * var(--bar-gap));
+
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--bar-gap);
+  height: clamp(104px, 13vw, 168px);
+}
+.gate-bar {
+  width: var(--bar-w);
+  height: 56%;
+  border-radius: var(--r-sm);
+  opacity: 0.32;
+  animation: gate-clear 4.6s cubic-bezier(0.33, 0, 0.2, 1) infinite;
+}
+.gate-bar:nth-child(1) { background: var(--accent); animation-delay: 0.22s; }
+.gate-bar:nth-child(2) { background: var(--orange); animation-delay: 1.01s; }
+.gate-bar:nth-child(3) { background: var(--violet); animation-delay: 1.81s; }
+
+@keyframes gate-clear {
+  0%, 100% { height: 56%; opacity: 0.32; }
+  7%       { height: 100%; opacity: 1; }
+  28%      { height: 56%; opacity: 0.32; }
+}
+
+/* The payment itself: enters left, clears each gate, settles out of frame. */
+.gate-token, .gate-trail {
+  position: absolute;
+  left: 0;
+  bottom: 17%;
+  width: var(--tok);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  animation: gate-travel 4.6s cubic-bezier(0.33, 0, 0.2, 1) infinite;
+}
+.gate-token { background: var(--text); z-index: 1; }
+.gate-trail { background: var(--accent); filter: blur(8px); opacity: 0.55; animation-delay: -0.1s; }
+
+@keyframes gate-travel {
+  0%   { transform: translateX(calc(-1.6 * var(--tok))) scale(0.4); opacity: 0; }
+  6%   { transform: translateX(0) scale(1); opacity: 1; }
+  52%  { transform: translateX(calc(var(--run) - var(--tok))) scale(1); opacity: 1; }
+  63%  { transform: translateX(calc(var(--run) + var(--tok))) scale(0.4); opacity: 0; }
+  100% { transform: translateX(calc(var(--run) + var(--tok))) scale(0.4); opacity: 0; }
+}
+
+/* Static but still legible: a descending three-bar mark. */
+@media (prefers-reduced-motion: reduce) {
+  .gate-bar { opacity: 1; }
+  .gate-bar:nth-child(1) { height: 100%; }
+  .gate-bar:nth-child(2) { height: 78%; }
+  .gate-bar:nth-child(3) { height: 56%; }
+  .gate-token, .gate-trail { display: none; }
+}
 
 /* A plain page heading: title, optional eyebrow, one line of context. */
 .pagehead { display: grid; gap: var(--s-2); max-width: 46rem; }

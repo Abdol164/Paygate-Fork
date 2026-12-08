@@ -3,6 +3,7 @@ import { usePayGateConfig } from '../hooks/usePayGate';
 import { usePermitSupport } from '../hooks/useTUSD8';
 import { INTENT_STATUS, INTENT_STATUS_COPY, type IntentStatus } from '../lib/intent';
 import { AddressLink, Card, DataList, LinkButton, StatusChip } from '../components/ui';
+import { GateMark } from '../components/GateMark';
 import { ContractNotice } from '../components/ContractNotice';
 
 /**
@@ -34,9 +35,12 @@ export function Overview() {
   return (
     <div className="stack">
       <div className="hero">
-        <h1 className="display-lg">
-          Money that arrives <em>exactly</em> as agreed.
-        </h1>
+        <div className="hero-lead">
+          <GateMark />
+          <h1 className="display-lg">
+            Money that arrives <em>exactly</em> as agreed.
+          </h1>
+        </div>
         <div className="hero-aside">
           <p className="lede">
             PayGate turns a payment into an intent: a fixed amount, a named recipient, an expiry and a refund

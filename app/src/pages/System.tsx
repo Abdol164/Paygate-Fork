@@ -15,6 +15,7 @@ import {
   AddressLink, Amount, Banner, Button, Card, Chip, CopyField, DataList, Empty, Field, StatusChip,
 } from '../components/ui';
 import { PayButton } from '../components/PayButton';
+import { GateMark } from '../components/GateMark';
 
 const SURFACES = ['--bg-sunken', '--bg', '--panel', '--panel-2', '--panel-3', '--border', '--border-strong'];
 const TEXT = ['--text', '--text-heading', '--text-body', '--text-soft', '--text-eyebrow', '--text-faint'];
@@ -81,6 +82,10 @@ export function System() {
           decoration here — if an ink appears outside its job, that is a bug.
         </p>
       </div>
+
+      <Section title="The mark" rule="Three bars, three inks, and a payment clearing each gate in turn. The animation states the lifecycle rather than decorating it, and prefers-reduced-motion leaves a legible static mark.">
+        <GateMark />
+      </Section>
 
       <Section title="Colour" rule="Three saturated inks in a greyscale room. Each has one job, so a colour is always a signal and never a flourish.">
         <div className="inks" style={{ marginBottom: 'var(--s-6)' }}>
