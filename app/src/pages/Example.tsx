@@ -20,9 +20,9 @@ const SNIPPET = `import { PayButton } from '@paygate/react'
 export function Example() {
   return (
     <div className="stack">
-      <div>
+      <div className="pagehead">
         <h1 className="display">Drop it on any page</h1>
-        <p className="lede" style={{ margin: 'var(--s-3) 0 0' }}>
+        <p className="lede">
           One component. The merchant keeps their own design; the payer never leaves the page to decide.
         </p>
       </div>

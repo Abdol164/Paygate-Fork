@@ -299,12 +299,33 @@ a.btn-secondary:hover { color: var(--text); }
 .notice-dot { width: 5px; height: 5px; border-radius: 50%; flex: none; background: var(--orange); transform: translateY(-2px); }
 
 /* ---- Hero ------------------------------------------------------------- */
-.hero { max-width: 26ch; margin: 0 0 var(--s-6); }
-.hero .lede { margin: var(--s-5) 0 0; max-width: 56ch; }
+/*
+ * A two-column editorial hero: headline left, the sentence and the actions
+ * right, bottom-aligned.
+ *
+ * NEVER size this container in `ch`. `ch` resolves against the *container's*
+ * font-size — the 14px body size — not the 52px display size of the heading
+ * inside it. `max-width: 26ch` therefore meant ~200px, not the ~600px it
+ * reads like, which broke the headline every two words and stacked the
+ * buttons. Constrain the heading itself in `em`, which is relative to its own
+ * size, or use rem/px on the container.
+ */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--s-6) var(--s-7);
+  align-items: end;
+  margin: var(--s-4) 0 var(--s-7);
+}
+.hero h1 { max-width: 11em; }
 .hero em { font-style: normal; color: var(--accent); }
-.hero-actions { margin-top: var(--s-5); }
-.hero-sm { max-width: 34ch; }
-.hero-sm .lede { margin-top: var(--s-3); font-size: var(--fs-md); }
+.hero-aside { display: grid; gap: var(--s-5); justify-items: start; }
+.hero .lede { margin: 0; max-width: 46ch; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+
+/* A plain page heading: title, optional eyebrow, one line of context. */
+.pagehead { display: grid; gap: var(--s-2); max-width: 46rem; }
+.pagehead .lede { margin: var(--s-1) 0 0; font-size: var(--fs-md); }
 
 /* ---- Steps: the three-ink legend doing real work ---------------------- */
 .steps { display: grid; gap: 0; grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -418,6 +439,8 @@ a.addr:hover { color: var(--violet); }
 
 @media (max-width: 900px) {
   .grid-split, .steps, .inks, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+  .hero { grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--s-5); }
+  .hero h1 { max-width: 14em; }
   .step { border-left: 0; border-top: 1px solid var(--border); }
   .step:first-child { border-top: 0; }
 }
@@ -432,7 +455,7 @@ a.addr:hover { color: var(--violet); }
   .nav a { padding-inline: var(--s-2); }
   .table th, .table td { padding-inline: var(--s-4); }
   .table th:nth-child(n+4), .table td:nth-child(n+4) { display: none; }
-  .hero, .hero-sm { max-width: none; }
+  .hero h1 { max-width: none; }
   .hostpage { padding: var(--s-5); }
   .hostpage .swatch { width: 100%; height: 120px; }
 }

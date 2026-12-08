@@ -71,9 +71,9 @@ export function Pay({ id }: { id: string }) {
 
   return (
     <div className="stack">
-      <div>
+      <div className="pagehead">
         <span className="label">Payment request</span>
-        <h1 className="display-sm" style={{ marginTop: 'var(--s-1)' }}>Confirm and pay</h1>
+        <h1 className="display-sm">Confirm and pay</h1>
       </div>
 
       <ContractNotice />

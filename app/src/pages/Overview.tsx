@@ -37,13 +37,15 @@ export function Overview() {
         <h1 className="display-lg">
           Money that arrives <em>exactly</em> as agreed.
         </h1>
-        <p className="lede">
-          PayGate turns a payment into an intent: a fixed amount, a named recipient, an expiry and a refund window,
-          all on chain. Humans pay it from a link. Agents pay it inside a mandate they cannot exceed.
-        </p>
-        <div className="row hero-actions">
-          <LinkButton href="#/merchant" variant="primary">Create an intent</LinkButton>
-          <LinkButton href="#/example">See it on a page</LinkButton>
+        <div className="hero-aside">
+          <p className="lede">
+            PayGate turns a payment into an intent: a fixed amount, a named recipient, an expiry and a refund
+            window, all on chain. Humans pay it from a link. Agents pay it inside a mandate they cannot exceed.
+          </p>
+          <div className="hero-actions">
+            <LinkButton href="#/merchant" variant="primary">Create an intent</LinkButton>
+            <LinkButton href="#/example">See it on a page</LinkButton>
+          </div>
         </div>
       </div>
 

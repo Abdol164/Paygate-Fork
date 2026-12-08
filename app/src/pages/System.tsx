@@ -73,9 +73,9 @@ function Section({ title, rule, children }: { title: string; rule: string; child
 export function System() {
   return (
     <div className="stack">
-      <div>
+      <div className="pagehead">
         <h1 className="display">Design system</h1>
-        <p className="lede" style={{ margin: 'var(--s-3) 0 0' }}>
+        <p className="lede">
           A near-black canvas, panels one step lighter, cool grey type, and three inks that each mean
           something: lime for the action, orange for time, violet for the protocol. Colour is never
           decoration here — if an ink appears outside its job, that is a bug.

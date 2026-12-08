@@ -136,9 +136,9 @@ export function Subscribe({ planId: param }: { planId: string }) {
   }
 
   const header = (
-    <div>
+    <div className="pagehead">
       <span className="label">Recurring payment</span>
-      <h1 className="display-sm" style={{ marginTop: 'var(--s-1)' }}>Subscribe</h1>
+      <h1 className="display-sm">Subscribe</h1>
     </div>
   );
 

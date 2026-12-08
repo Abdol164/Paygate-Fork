@@ -82,7 +82,7 @@ export function Dashboard() {
 
   return (
     <div className="stack">
-      <div className="hero hero-sm">
+      <div className="pagehead">
         <h1 className="display">Merchant desk</h1>
         <p className="lede">Create a payment intent, send the link, watch it settle.</p>
       </div>
