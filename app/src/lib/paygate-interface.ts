@@ -1,35 +1,48 @@
 /**
  * The contract surface the frontend expects from PayGate.sol.
  *
- * PayGate.sol is still the MON-104 skeleton; the intent functions land in
- * MON-105..MON-109 (Tanta). Rather than block the UI on that, every screen is
- * built against the interface declared here, and `abiHas()` reports at runtime
- * whether the deployed contract actually provides it.
+ * This file is the hand-off between the two halves of the project. The
+ * lifecycle landed in 098b887, so these names are now checked against a real
+ * ABI rather than a skeleton; `abiHas()` still reports at runtime whether the
+ * *deployed* contract provides them, which is what keeps the UI honest between
+ * a contract change and a redeploy.
  *
- * This file is the hand-off between the two halves of the project. If the
- * contract ships different names or argument orders, change the strings here
- * and regenerate (`npm run abi`) — no screen needs editing.
+ * If the contract ships different names or argument orders, change the strings
+ * here and regenerate (`npm run abi`) — no screen needs editing.
  */
 import { PAYGATE_ABI } from './abi';
 
 export const EXPECTED = {
   /** createIntent(merchant, amount, expiresAt, reference) -> bytes32 id */
   createIntent: 'createIntent',
-  /** pay(bytes32 id) — payer must have approved, or use payWithPermit */
+  /** pay(bytes32 id) — payer must have approved first. */
   pay: 'pay',
-  /** payWithPermit(bytes32 id, deadline, v, r, s) — sign-once path (MON-126) */
-  payWithPermit: 'payWithPermit',
+  /** payWithMandate(bytes32 mandateId, bytes32 intentId) — the agent path. */
+  payWithMandate: 'payWithMandate',
   /** cancel(bytes32 id) — merchant, before payment */
   cancel: 'cancel',
   /** refund(bytes32 id) — payer, inside the refund window */
   refund: 'refund',
+  /** merchantRefund(bytes32 id, uint256 amount) — merchant-initiated, partial allowed */
+  merchantRefund: 'merchantRefund',
+  /** expire(bytes32 id) — anyone, once the expiry has passed */
+  expire: 'expire',
   /** finalize(bytes32 id) — settles the split after the window closes */
   finalize: 'finalize',
-  /** getIntent(bytes32 id) -> Intent struct */
+  /** getIntent(bytes32 id) -> IntentView struct */
   getIntent: 'getIntent',
+  /** getIntentSplits(bytes32 id) -> Split[] */
+  getIntentSplits: 'getIntentSplits',
   /** intentsOf(address) -> bytes32[] */
   intentsOf: 'intentsOf',
 } as const;
+
+/**
+ * NOT in the contract, deliberately. `payWithPermit` was in this list until
+ * 5880c70; tUSD8 does support EIP-2612, but the sign-once path is on the
+ * roadmap rather than in the deployed surface, so the UI must not call it.
+ */
+export const NOT_IMPLEMENTED = ['payWithPermit', 'refundPartial'] as const;
 
 const NAMES = new Set(
   (PAYGATE_ABI as readonly { type: string; name?: string }[])
