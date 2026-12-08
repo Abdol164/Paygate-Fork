@@ -35,32 +35,33 @@ const STEPS = [
   },
 ];
 
+/**
+ * No ink is assigned here. The three inks mean action, time and protocol; a
+ * product surface is none of those, so colouring these cards would be
+ * decoration wearing the costume of a system.
+ */
 const FEATURES = [
   {
-    ink: 'var(--accent)',
     title: 'Payment links',
     body: 'Create an intent, send the link. The payer sees the amount, who gets paid and when it expires before they sign anything.',
     href: '#/merchant',
     go: 'Open the merchant desk',
   },
   {
-    ink: 'var(--violet)',
     title: 'A button for your own page',
-    body: 'PayButton renders into a shadow root, so your CSS and ours can never collide. Three lines, no iframe, no redirect.',
+    body: 'PayButton renders into a shadow root, so your CSS and ours cannot collide. Three lines, no iframe, no redirect.',
     href: '#/example',
     go: 'See it on a page',
   },
   {
-    ink: 'var(--orange)',
-    title: 'Subscriptions that lapse honestly',
-    body: 'A plan pulls on a schedule. A failed pull is recorded, retried, then the subscription lapses — it never quietly drains an account.',
+    title: 'Subscriptions that stop when they fail',
+    body: 'A plan pulls on a schedule. A failed pull is recorded and retried, and past the retry limit the subscription lapses. It cannot quietly drain an account.',
     href: '#/subscribe',
     go: 'Grant a mandate',
   },
   {
-    ink: 'var(--violet)',
     title: 'Budgets for agents',
-    body: 'Give an agent a per-payment cap, a total cap, an expiry and a merchant allowlist. The cap is enforced on chain, not inside the agent.',
+    body: 'Give an agent a per-payment cap, a total cap, an expiry and a merchant allowlist. The caps are enforced on chain, not inside the agent.',
     href: '#/system',
     go: 'Read the system',
   },
@@ -110,19 +111,19 @@ export function Overview() {
         <div className="stats">
           <div className="stat">
             <span className="stat-v">{aevum.id}</span>
-            <span className="stat-k">QDay Aevum testnet, live now</span>
+            <span className="stat-k">QDay Aevum testnet</span>
           </div>
           <div className="stat">
             <span className="stat-v">{(feeBps / 100).toFixed(2)}%</span>
-            <span className="stat-k">Platform fee, capped in the contract</span>
+            <span className="stat-k">Platform fee, capped on chain</span>
           </div>
           <div className="stat">
             <span className="stat-v">{maxRecipients}</span>
             <span className="stat-k">Split recipients per intent</span>
           </div>
           <div className="stat">
-            <span className="stat-v">33</span>
-            <span className="stat-k">Contract tests, attack gallery included</span>
+            <span className="stat-v">Shanghai</span>
+            <span className="stat-k">EVM target. Aevum rejects Cancun opcodes.</span>
           </div>
         </div>
       </section>
@@ -130,10 +131,10 @@ export function Overview() {
       <section className="section">
         <div className="section-head">
           <span className="label">How it works</span>
-          <h2>Three gates, and a payment that clears them in order.</h2>
+          <h2>A payment clears three gates, in order.</h2>
           <p>
             Nothing here is a promise made off chain and honoured later. The terms, the clock and the
-            settlement are all the same object.
+            settlement are one object.
           </p>
         </div>
         <div className="steps">
@@ -150,12 +151,12 @@ export function Overview() {
       <section className="section">
         <div className="section-head">
           <span className="label">What you can build</span>
-          <h2>One primitive, four surfaces.</h2>
-          <p>Every one of these is the same intent underneath, so a refund works the same way whichever made it.</p>
+          <h2>The same intent, four ways in.</h2>
+          <p>All four create the same object, so a refund behaves identically no matter which one made it.</p>
         </div>
         <div className="features">
           {FEATURES.map((f) => (
-            <article className="feature" key={f.title} style={{ ['--ink' as string]: f.ink }}>
+            <article className="feature" key={f.title}>
               <h3>{f.title}</h3>
               <p>{f.body}</p>
               <a className="feature-go" href={f.href}>{f.go} →</a>
@@ -222,7 +223,7 @@ export function Overview() {
       <section className="section" style={{ borderTop: 0 }}>
         <div className="cta-band">
           <GateMark />
-          <h2 className="display">Make one payment behave.</h2>
+          <h2 className="display">Create an intent and send yourself the link.</h2>
           <p>
             It takes an amount and an address. The link you get back works in any wallet on chain {aevum.id}.
           </p>

@@ -450,10 +450,7 @@ a.btn-secondary:hover { color: var(--text); }
 .section-head p { margin: 0; color: var(--text-soft); font-size: var(--fs-md); max-width: 60ch; }
 
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5); }
-.stat { display: grid; gap: var(--s-1); padding-left: var(--s-4); border-left: 2px solid var(--border); }
-.stat:nth-child(1) { border-left-color: var(--accent); }
-.stat:nth-child(2) { border-left-color: var(--orange); }
-.stat:nth-child(3) { border-left-color: var(--violet); }
+.stat { display: grid; gap: var(--s-1); padding-left: var(--s-4); border-left: 1px solid var(--border); }
 .stat-v {
   font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: var(--fs-2xl); letter-spacing: -0.035em; color: var(--text); line-height: 1.1;
@@ -462,21 +459,16 @@ a.btn-secondary:hover { color: var(--text); }
 
 .features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
 .feature {
-  position: relative; overflow: hidden;
   display: grid; gap: var(--s-3); align-content: start;
-  padding: var(--s-5);
+  padding: var(--s-5) var(--s-5) var(--s-6);
   border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--panel);
   transition: border-color var(--t-fast);
-}
-.feature::before {
-  content: ''; position: absolute; inset: 0 0 auto; height: 2px;
-  background: var(--ink, var(--accent));
 }
 .feature:hover { border-color: var(--border-strong); }
 .feature h3 { font-size: var(--fs-lg); font-weight: var(--fw-medium); letter-spacing: -0.02em; }
 .feature p { margin: 0; color: var(--text-soft); font-size: var(--fs-sm); }
 .feature .feature-go { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text-soft); justify-self: start; }
-.feature .feature-go:hover { color: var(--ink, var(--accent)); }
+.feature .feature-go:hover { color: var(--accent); }
 
 .showcase { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--s-6); align-items: center; }
 .showcase-art { display: flex; justify-content: center; }
