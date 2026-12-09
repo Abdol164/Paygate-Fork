@@ -5,8 +5,44 @@
   "explorerUrl": "https://explorer-test.qday.info",
   "tusd8": "0x456569838f1d43009A91ebA4263147Afd7233483",
   "contracts": {
-    "PayGate": null,
-    "Subscriptions": null
+    "PayGate": {
+      "address": "0x7B75F0D8BE6080891C75984331EB9D89702C2ecf",
+      "deployer": "0x12e21e3623705099BE76a4D0cc11bc3df6C2399B",
+      "owner": "0x12e21e3623705099BE76a4D0cc11bc3df6C2399B",
+      "platformFeeRecipient": "0x12e21e3623705099BE76a4D0cc11bc3df6C2399B",
+      "token": "0x456569838f1d43009A91ebA4263147Afd7233483",
+      "constructorArgs": [
+        "0x456569838f1d43009A91ebA4263147Afd7233483",
+        "0x12e21e3623705099BE76a4D0cc11bc3df6C2399B",
+        "0x12e21e3623705099BE76a4D0cc11bc3df6C2399B"
+      ],
+      "deployTxHash": "0x599486c56e691b730cc9bc3730242e0ff00541380542c6fa410be05f3d29f60d",
+      "blockNumber": 5253230,
+      "gasUsed": "3631169",
+      "evmVersion": "shanghai",
+      "solc": "0.8.24",
+      "verified": true,
+      "updatedAt": "2026-12-09T04:31:44.155Z"
+    },
+    "Subscriptions": {
+      "address": "0xDb0bCf8559f5F86F116d6039749A9C44ef2758F0",
+      "deployer": "0x12e21e3623705099BE76a4D0cc11bc3df6C2399B",
+      "owner": "0x12e21e3623705099BE76a4D0cc11bc3df6C2399B",
+      "platformFeeRecipient": "0x12e21e3623705099BE76a4D0cc11bc3df6C2399B",
+      "token": "0x456569838f1d43009A91ebA4263147Afd7233483",
+      "constructorArgs": [
+        "0x456569838f1d43009A91ebA4263147Afd7233483",
+        "0x12e21e3623705099BE76a4D0cc11bc3df6C2399B",
+        "0x12e21e3623705099BE76a4D0cc11bc3df6C2399B"
+      ],
+      "deployTxHash": "0x87b0dacef3e003000e2482f0e36671269cfd7c7ae480d659f56a4b340660cbc3",
+      "blockNumber": 5253237,
+      "gasUsed": "2502410",
+      "evmVersion": "shanghai",
+      "solc": "0.8.24",
+      "verified": true,
+      "updatedAt": "2026-12-09T04:31:55.818Z"
+    }
   },
   "spikes": {
     "GuardProbe": "0xEBAEa055c496E1A09f67382Bb487594a9b4daE85",
@@ -21,5 +57,59 @@
     "domainSeparator": "0x7838e6c46f8f9874236c9747d9896552a03d22c7c3e701b198879de2cb658022",
     "feeOnTransfer": false,
     "returnsBool": true
+  },
+  "gate": {
+    "ranAt": "2026-12-09T04:34:36.135Z",
+    "intentA": {
+      "id": "0xbb84ffc386526bbb85464167b20f9b9484e31270ceaebf26a40f921a3f8ad2b6",
+      "amount": "0.02",
+      "split": "70/30",
+      "status": "Finalized",
+      "merchantReceived": "13580",
+      "partnerReceived": "5820"
+    },
+    "intentB": {
+      "id": "0x9abea7aeef3540a0501613ba270af46325e9e7845c02570eed3228baf0ecad51",
+      "amount": "0.01",
+      "status": "Refunded"
+    },
+    "txs": [
+      {
+        "step": "createIntent (70/30 split)",
+        "txHash": "0x94ed954f6a3d8e899017891fe4c58629f57e9ed09535c354746d9d17193207a7"
+      },
+      {
+        "step": "approve tUSD8",
+        "txHash": "0x7715e44fdd259f5428fbb3167c192b35032e12d7a6cb3da97fc101c17dcb1d09"
+      },
+      {
+        "step": "pay A",
+        "txHash": "0x075956186264abe87860ec06e6cda1f13ade4ba338f54e37fbbf145ac8dcee1d"
+      },
+      {
+        "step": "createIntent",
+        "txHash": "0x8b99283024ba4be9b0ef7436b7563afde948577ea9af9c14cb93b3669f03859d"
+      },
+      {
+        "step": "pay B",
+        "txHash": "0xdfca46d61c48275814a1bedd557e7a57906479a644776b8bb808fc0ad8177bce"
+      },
+      {
+        "step": "refund B",
+        "txHash": "0x09c34be697083fa159fa3f32b8e3faa964725be5f8d9a4343066f352972775b4"
+      },
+      {
+        "step": "finalize A",
+        "txHash": "0xb2f8b76b370a45e818f1542c6ef270f3887052dac2b7c691ebacb30369d01c84"
+      }
+    ]
+  },
+  "demoPlan": {
+    "planId": "0x76299bb5d2c809b1ccfaba139b76e9de90310d3f81d15aebd6fc1d0d94979cc9",
+    "merchant": "0xe69FaA2a10eA1D1E96b562d3980136DFE9FaE4fd",
+    "amount": "10000",
+    "interval": "60",
+    "txHash": "0x14abd93da6d678da6860842be50d3602cd030d132a16d597f7fc8c941e604d98",
+    "createdAt": "2026-12-09T04:34:53.939Z"
   }
 }

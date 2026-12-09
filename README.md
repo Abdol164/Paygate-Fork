@@ -158,10 +158,34 @@ relative and routing is hash-based.
 - **Amounts in the demo are small** (0.01–0.10 tUSD8) because the faucet gives 1 tUSD8 a day. The
   contract handles any amount; the demo is poor, not the protocol.
 
+## Deployments (Aevum testnet, chain 44005)
+
+| Contract | Address | Source | Deploy tx |
+|---|---|---|---|
+| PayGate | [`0x7B75F0D8BE6080891C75984331EB9D89702C2ecf`](https://explorer-test.qday.info/address/0x7B75F0D8BE6080891C75984331EB9D89702C2ecf) | [verified](https://explorer-test.qday.info/address/0x7B75F0D8BE6080891C75984331EB9D89702C2ecf#code) | [0x599486c5…](https://explorer-test.qday.info/tx/0x599486c56e691b730cc9bc3730242e0ff00541380542c6fa410be05f3d29f60d) |
+| Subscriptions | [`0xDb0bCf8559f5F86F116d6039749A9C44ef2758F0`](https://explorer-test.qday.info/address/0xDb0bCf8559f5F86F116d6039749A9C44ef2758F0) | [verified](https://explorer-test.qday.info/address/0xDb0bCf8559f5F86F116d6039749A9C44ef2758F0#code) | [0x87b0dace…](https://explorer-test.qday.info/tx/0x87b0dacef3e003000e2482f0e36671269cfd7c7ae480d659f56a4b340660cbc3) |
+| tUSD8 (QDay) | `0x456569838f1d43009A91ebA4263147Afd7233483` | — | — |
+
+Demo plan: `0x76299bb5d2c809b1ccfaba139b76e9de90310d3f81d15aebd6fc1d0d94979cc9` (0.01 tUSD8 every 60 s).
+
+**Live end-to-end run** (`node scripts/e2e-aevum.js --yes`, 2026-12-09):
+
+| Step | Tx |
+|---|---|
+| createIntent (70/30 split) | [0x94ed954f…](https://explorer-test.qday.info/tx/0x94ed954f6a3d8e899017891fe4c58629f57e9ed09535c354746d9d17193207a7) |
+| approve tUSD8 | [0x7715e44f…](https://explorer-test.qday.info/tx/0x7715e44fdd259f5428fbb3167c192b35032e12d7a6cb3da97fc101c17dcb1d09) |
+| pay A | [0x07595618…](https://explorer-test.qday.info/tx/0x075956186264abe87860ec06e6cda1f13ade4ba338f54e37fbbf145ac8dcee1d) |
+| createIntent | [0x8b992830…](https://explorer-test.qday.info/tx/0x8b99283024ba4be9b0ef7436b7563afde948577ea9af9c14cb93b3669f03859d) |
+| pay B | [0xdfca46d6…](https://explorer-test.qday.info/tx/0xdfca46d61c48275814a1bedd557e7a57906479a644776b8bb808fc0ad8177bce) |
+| refund B | [0x09c34be6…](https://explorer-test.qday.info/tx/0x09c34be697083fa159fa3f32b8e3faa964725be5f8d9a4343066f352972775b4) |
+| finalize A | [0xb2f8b76b…](https://explorer-test.qday.info/tx/0xb2f8b76b370a45e818f1542c6ef270f3887052dac2b7c691ebacb30369d01c84) |
+
+Intent A (0.02 tUSD8, 70/30 split) finalized: merchant received 0.01358, partner 0.00582 — 97% after
+the 3% platform fee, split exactly 70/30. Intent B (0.01) was paid and refunded in full.
+
 ## Contract API
 
-> Deployed addresses and deploy transaction hashes are written to
-> [`deployments/aevum.json`](deployments/aevum.json) by `npm run deploy:aevum`. The ABIs the app uses are generated from these contracts
+> Addresses are in the Deployments table above and in [`deployments/aevum.json`](deployments/aevum.json). The ABIs the app uses are generated from these contracts
 > (`npm run abi`).
 
 ### PayGate — intents, splits, refunds, mandates

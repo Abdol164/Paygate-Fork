@@ -8,7 +8,7 @@
     "compile": "hardhat compile && npm run abi",
     "test": "hardhat test",
     "deploy:aevum": "hardhat run scripts/deploy.js --network aevum",
-    "verify:aevum": "hardhat run scripts/verify.js --network aevum",
+    "verify:aevum": "NODE_OPTIONS=\"--dns-result-order=ipv4first --network-family-autoselection-attempt-timeout=5000\" hardhat run scripts/verify.js --network aevum",
     "plan:aevum": "hardhat run scripts/create-plan.js --network aevum",
     "keeper": "node scripts/keeper.js",
     "spike:guard": "hardhat run scripts/spikes/run-guard-probe.js --network aevum",
