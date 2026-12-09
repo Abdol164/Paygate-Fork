@@ -234,7 +234,7 @@ a.btn-secondary:hover { color: var(--text); }
 .chip-paid { color: var(--st-paid); background: var(--st-paid-bg); }
 .chip-finalized { color: var(--st-finalized); background: var(--st-finalized-bg); }
 .chip-refunded { color: var(--st-refunded); background: var(--st-refunded-bg); }
-.chip-expired { color: var(--st-expired); background: var(--st-expired-bg); }
+.chip-expired, .chip-cancelled { color: var(--st-expired); background: var(--st-expired-bg); }
 .chip-neutral {
   color: var(--text-soft); background: var(--panel-2); border: 1px solid var(--border);
   text-transform: none; letter-spacing: 0; font-family: var(--font-mono); font-size: var(--fs-xs);

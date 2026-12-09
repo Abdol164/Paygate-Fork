@@ -49,7 +49,7 @@ export function SplitEditor({ rows, onChange, max, amount }: {
     <div className="field">
       <span className="label">
         <span>Split settlement</span>
-        <span className={remaining === 0 ? 'muted' : 'field-error'}>
+        <span className={rows.length === 0 || remaining === 0 ? 'muted' : 'field-error'}>
           {rows.length === 0 ? 'all to the merchant' : `${(total / 100).toFixed(2)}% allocated`}
         </span>
       </span>

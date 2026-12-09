@@ -32,3 +32,6 @@ pnpm-debug.log*
 Thumbs.db
 agent/.agent-spend.json
 agent/.mandate.json
+demo/*.webm
+demo/*.mp4
+demo/failure.png

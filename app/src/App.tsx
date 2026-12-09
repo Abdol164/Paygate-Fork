@@ -5,6 +5,7 @@ import { WalletProvider } from './lib/wallet-context';
 import { Dashboard } from './pages/Dashboard';
 import { Pay } from './pages/Pay';
 import { Subscribe } from './pages/Subscribe';
+import { Agent } from './pages/Agent';
 import { Example } from './pages/Example';
 import { Overview } from './pages/Overview';
 import { System } from './pages/System';
@@ -53,6 +54,7 @@ function Routes() {
 
   if (path === '/subscribe') return <Subscribe planId="demo" />;
   if (path === '/merchant') return <Dashboard />;
+  if (path === '/agent') return <Agent />;
   if (path === '/example') return <Example />;
   if (path === '/system') return <System />;
   return <Overview />;
@@ -83,6 +85,7 @@ function Shell() {
               <Link to="/">Overview</Link>
               <Link to="/merchant">Merchant</Link>
               <Link to="/subscribe">Subscribe</Link>
+              <Link to="/agent">Agent</Link>
               <Link to="/example">Embed</Link>
               <Link to="/system">System</Link>
             </nav>

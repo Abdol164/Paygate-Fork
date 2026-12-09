@@ -22,7 +22,8 @@
     "balances": "node scripts/balances.js",
     "fund": "node scripts/fund.js",
     "abi": "node scripts/gen-abi.js",
-    "deploy": "bash scripts/deploy-pages.sh"
+    "deploy": "bash scripts/deploy-pages.sh",
+    "demo:record": "node scripts/demo/record.js"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",

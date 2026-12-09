@@ -16,11 +16,15 @@ export type Intent = {
   createdAt: number;
   expiresAt: number;
   reference: string;
+  paidAt: number;
+  refundWindow: number;
+  payerRefundable: boolean;
 };
 
 type RawIntent = {
   merchant: Address; payer: Address; amount: bigint;
-  status: number | bigint; createdAt: bigint; expiresAt: bigint; reference: string;
+  status: number | bigint; createdAt: bigint; expiresAt: bigint; referenceText?: string; reference?: string;
+  paidAt?: bigint; refundWindow?: bigint; payerRefundable?: boolean;
 };
 
 const ZERO = '0x0000000000000000000000000000000000000000';
@@ -34,7 +38,10 @@ function normalise(id: `0x${string}`, raw: RawIntent): Intent {
     status: intentStatusFromChain(raw.status),
     createdAt: Number(raw.createdAt),
     expiresAt: Number(raw.expiresAt),
-    reference: raw.reference ?? '',
+    reference: raw.referenceText ?? raw.reference ?? '',
+    paidAt: Number(raw.paidAt ?? 0n),
+    refundWindow: Number(raw.refundWindow ?? 0n),
+    payerRefundable: Boolean(raw.payerRefundable),
   };
 }
 

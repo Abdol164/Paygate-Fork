@@ -9,13 +9,12 @@ import { Card } from '../components/ui';
 
 const DEMO_INTENT = '0x5f2a9c4d1b8e7a3f6c0d2e9b4a7c1f8d3e6b0a5c2d9f4e7b1a8c3d6f0e2b5a9c';
 
-const SNIPPET = `import { PayButton } from '@paygate/react'
+const SNIPPET = `<script src="https://paygate.brimble.app/paygate-embed.js" defer></script>
 
-<PayButton
-  intentId={intentId}
-  amount={100000n}        // 0.10 tUSD8, 6 decimals
-  reference="Riso print — A2"
-/>`;
+<div data-paygate
+     data-intent="0x…"
+     data-amount="100000"          <!-- 0.10 tUSD8, 6 decimals -->
+     data-reference="Riso print — A2"></div>`;
 
 export function Example() {
   return (

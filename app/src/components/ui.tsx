@@ -110,11 +110,11 @@ export function Amount({ value, unit = 'tUSD8', rule }: { value: string; unit?: 
 
 /* ---- Data ------------------------------------------------------------- */
 
-export function DataList({ rows }: { rows: Array<{ label: string; value: ReactNode; total?: boolean }> }) {
+export function DataList({ rows }: { rows: Array<{ label: ReactNode; value: ReactNode; total?: boolean }> }) {
   return (
     <dl className="dl">
-      {rows.map((row) => (
-        <div key={row.label} className={row.total ? 'total' : undefined}>
+      {rows.map((row, i) => (
+        <div key={typeof row.label === 'string' ? row.label : i} className={row.total ? 'total' : undefined}>
           <dt>{row.label}</dt>
           <dd>{row.value}</dd>
         </div>
@@ -178,7 +178,7 @@ export function CopyField({ label, value }: { label: string; value: string }) {
     <div className="field">
       <span className="label">{label}</span>
       <div className="copy-row">
-        <input className="input" readOnly value={value} onFocus={(e) => e.currentTarget.select()} />
+        <input className="input" aria-label={label} readOnly value={value} onFocus={(e) => e.currentTarget.select()} />
         <Button variant="secondary" size="sm" onClick={() => void copy()}>{copied ? 'Copied' : 'Copy'}</Button>
       </div>
     </div>

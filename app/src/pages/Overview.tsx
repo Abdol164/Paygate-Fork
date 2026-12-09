@@ -57,23 +57,22 @@ const FEATURES = [
     title: 'Subscriptions that stop when they fail',
     body: 'A plan pulls on a schedule. A failed pull is recorded and retried, and past the retry limit the subscription lapses. It cannot quietly drain an account.',
     href: '#/subscribe',
-    go: 'Grant a mandate',
+    go: 'Try the demo plan',
   },
   {
     title: 'Budgets for agents',
-    body: 'Give an agent a per-payment cap, a total cap, an expiry and a merchant allowlist. The caps are enforced on chain, not inside the agent.',
-    href: '#/system',
-    go: 'Read the system',
+    body: 'Give an agent a spending cap per period, an expiry and a merchant allowlist, and revoke it in one click. PayGate enforces the cap on chain, not inside the agent.',
+    href: '#/agent',
+    go: 'Grant an agent a budget',
   },
 ];
 
-const SNIPPET = `import { PayButton } from '@paygate/react'
+const SNIPPET = `<script src="https://paygate.brimble.app/paygate-embed.js" defer></script>
 
-<PayButton
-  intentId={intentId}
-  amount={100000n}        // 0.10 tUSD8, 6 decimals
-  reference="Riso print — A2"
-/>`;
+<div data-paygate
+     data-intent="0x…"
+     data-amount="100000"          <!-- 0.10 tUSD8, 6 decimals -->
+     data-reference="Riso print — A2"></div>`;
 
 const DEMO_INTENT = '0x5f2a9c4d1b8e7a3f6c0d2e9b4a7c1f8d3e6b0a5c2d9f4e7b1a8c3d6f0e2b5a9c';
 

@@ -35,27 +35,27 @@ export const DEMO_INTENTS: Intent[] = [
   {
     id: '0x5f2a9c4d1b8e7a3f6c0d2e9b4a7c1f8d3e6b0a5c2d9f4e7b1a8c3d6f0e2b5a9c',
     merchant: MERCHANT, payer: null, amount: 100_000n, status: 'PENDING',
-    createdAt: now() - 90, expiresAt: now() + 3_410, reference: 'Riso print — A2',
+    createdAt: now() - 90, expiresAt: now() + 3_410, reference: 'Riso print — A2', paidAt: 0, refundWindow: 60, payerRefundable: true,
   },
   {
     id: '0x8b3d1f6a2c9e4705d8f1b3a6c0e2d475f9a1c3e5b7d9f0a2c4e6b8d0f2a4c6e8',
     merchant: MERCHANT, payer: CUSTOMER, amount: 75_000n, status: 'PAID',
-    createdAt: now() - 240, expiresAt: now() - 60, reference: 'Zine bundle',
+    createdAt: now() - 240, expiresAt: now() - 60, reference: 'Zine bundle', paidAt: 0, refundWindow: 60, payerRefundable: true,
   },
   {
     id: '0x2e7c0a4f9b1d6382e5c7a9f1b3d5076a8c0e2f4b6d8a0c2e4f6b8d0a2c4e6f80',
     merchant: MERCHANT, payer: AGENT, amount: 50_000n, status: 'FINALIZED',
-    createdAt: now() - 7_200, expiresAt: now() - 3_600, reference: 'API credits — agent #142',
+    createdAt: now() - 7_200, expiresAt: now() - 3_600, reference: 'API credits — agent #142', paidAt: 0, refundWindow: 60, payerRefundable: true,
   },
   {
     id: '0x9a1c3e5b7d9f0a2c4e6b8d0f2a4c6e8097b5d3f1a9c7e5b3d1f9a7c5e3b1d9f7',
     merchant: MERCHANT, payer: SUBSCRIBER, amount: 120_000n, status: 'REFUNDED',
-    createdAt: now() - 10_800, expiresAt: now() - 9_000, reference: 'Commission deposit',
+    createdAt: now() - 10_800, expiresAt: now() - 9_000, reference: 'Commission deposit', paidAt: 0, refundWindow: 60, payerRefundable: true,
   },
   {
     id: '0x4d6f8a0c2e4b6d8f0a2c4e6b8d0f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f',
     merchant: MERCHANT, payer: null, amount: 30_000n, status: 'EXPIRED',
-    createdAt: now() - 86_400, expiresAt: now() - 82_800, reference: 'Sticker pack',
+    createdAt: now() - 86_400, expiresAt: now() - 82_800, reference: 'Sticker pack', paidAt: 0, refundWindow: 60, payerRefundable: true,
   },
 ];
 
