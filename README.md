@@ -209,17 +209,27 @@ the 3% platform fee, split exactly 70/30. Intent B (0.01) was paid and refunded 
 | `getMandate(id)` · `isMerchantAllowed(id, merchant)` · `mandatesOfPayer(a)` · `mandatesOfSpender(a)` | view | Mandate incl. `remainingInPeriod` |
 | `setPlatformFee(recipient, feeBps)` | owner | Fee parameters only — capped at `MAX_PLATFORM_FEE_BPS` (10%) |
 | `pause()` / `unpause()` | owner | Stops *new* intents and mandates. Existing intents stay payable, refundable and finalisable |
+| `transferOwnership(a)` → `acceptOwnership()` | owner, then `a` | Two-step handover (Ownable2Step): nothing changes until the new owner accepts |
+| `token()` · `platformFeeRecipient()` · `defaultPlatformFeeBps()` · `paused()` · `owner()` · `MAX_PLATFORM_FEE_BPS` · `MAX_RECIPIENTS` · `BPS_DENOMINATOR` | view | The parameters the contract was deployed with, readable by anyone |
 
 **Statuses:** `Pending · Paid · Finalized · Refunded · Expired · Cancelled`.
 
 **Events:** `IntentCreated`, `IntentPaid`, `IntentRefunded`, `IntentFinalized`, `IntentCancelled`,
-`IntentExpired`, `MandateGranted`, `MandatePaid`, `MandateRevoked`, `PlatformFeeUpdated`.
+`IntentExpired`, `MandateGranted`, `MandatePaid`, `MandateRevoked`, `PlatformFeeUpdated`,
+`Paused`, `Unpaused`, `OwnershipTransferStarted`, `OwnershipTransferred`.
 
-**Reverts (custom errors):** `InvalidAmount`, `InvalidExpiry`, `InvalidSplitCount`, `InvalidSplitSum`,
-`IntentNotFound`, `InvalidIntentStatus`, `IntentIsExpired`, `NotMerchant`, `NotPayer`,
-`ExactAmountRequired`, `PayerRefundDisabled`, `RefundWindowClosed`, `RefundWindowActive`,
-`InvalidRefundAmount`, `MandateNotFound`, `NotMandateSpender`, `NotMandatePayer`, `MandateIsRevoked`,
-`MandateExpired`, `MerchantNotAllowed`, `MandateCapExceeded`, `FeeAboveCap`, `ZeroAddress`.
+**Reverts (custom errors).** Creating an intent: `InvalidAmount`, `InvalidExpiry`,
+`IntentAlreadyExists`, `InvalidSplitCount`, `InvalidSplitLengthMismatch`, `InvalidSplitBps`,
+`InvalidSplitSum`, `FeeAboveCap`, `ZeroAddress`. Moving one through its lifecycle:
+`IntentNotFound`, `InvalidIntentStatus`, `IntentIsExpired`, `IntentNotExpired`, `NotMerchant`,
+`NotPayer`, `ExactAmountRequired`, `PayerRefundDisabled`, `RefundWindowClosed`,
+`RefundWindowActive`, `InvalidRefundAmount`. Mandates: `MandateAlreadyExists`, `MandateNotFound`,
+`InvalidPeriod`, `NotMandateSpender`, `NotMandatePayer`, `MandateIsRevoked`, `MandateExpired`,
+`MerchantNotAllowed`, `MandateCapExceeded`.
+
+Inherited, and reachable: `EnforcedPause` (while paused), `OwnableUnauthorizedAccount` (an owner-only
+call from another address), `ReentrancyGuardReentrantCall`, `SafeERC20FailedOperation` (the token
+itself refused the transfer).
 
 **Owner powers, stated plainly:** the owner can change the fee recipient and the fee (up to a 10%
 cap written into the contract) and can pause new intents. There is no function — not one — that
@@ -236,12 +246,15 @@ lets the owner move, withdraw or redirect a user's funds.
 | `pull(subId)` | anyone | Collects one due charge. Short on balance or allowance → emits `PullFailed` and returns `false` instead of reverting |
 | `cancel(subId)` | subscriber | Stops all future pulls → `Cancelled` |
 | `getPlan(id)` · `getSubscription(id)` · `plansOf(m)` · `subscriptionsOf(s)` · `subscriptionsOfPlan(id)` | view | |
+| `setPlatformFee(recipient, feeBps)` · `pause()` / `unpause()` · `transferOwnership` → `acceptOwnership` | owner | Same powers, same 10% fee cap, same two-step handover as PayGate. Pausing stops new plans and new subscriptions; `pull` and `cancel` keep working |
+| `token()` · `platformFeeRecipient()` · `defaultPlatformFeeBps()` · `DEFAULT_MAX_FAILURES` · `MAX_RECIPIENTS` · `BPS_DENOMINATOR` | view | Deployment parameters |
 
 A failed pull never reverts, so one broken subscription cannot block a batch. After `maxFailures`
 consecutive failures the subscription becomes `Lapsed`. Missed periods are never back-charged.
 
 **Events:** `PlanCreated`, `PlanStatusUpdated`, `Subscribed`, `PullSucceeded`, `PullFailed`,
-`SubscriptionCancelled`, `SubscriptionLapsed`, `PlatformFeeUpdated`.
+`SubscriptionCancelled`, `SubscriptionLapsed`, `PlatformFeeUpdated`, `Paused`, `Unpaused`,
+`OwnershipTransferStarted`, `OwnershipTransferred`.
 
 ## API examples
 
